@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชีวิตนี้ฉันเลือกเอง - Life Path Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js for subtle sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Prompt', 'Kanit', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            background-color: #f4f7f6;
+            color: #2d3748;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Pastel Animated Background (Blue Theme) */
+        .bg-pastel-mesh {
+            background-color: #f0f9ff;
+            background-image:
+                radial-gradient(at 10% 10%, rgba(186, 230, 253, 0.85) 0px, transparent 50%),
+                radial-gradient(at 90% 15%, rgba(147, 197, 253, 0.75) 0px, transparent 50%),
+                radial-gradient(at 80% 85%, rgba(165, 243, 252, 0.75) 0px, transparent 50%),
+                radial-gradient(at 15% 85%, rgba(219, 234, 254, 0.85) 0px, transparent 50%);
+        }
+
+        /* Card Hover & Tactile Effects */
+        .choice-card {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 3px solid transparent;
+        }
+        .choice-card:hover:not(.disabled-card) {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(2, 132, 199, 0.15), 0 10px 10px -5px rgba(2, 132, 199, 0.08);
+            border-color: #0284c7;
+        }
+        .choice-card:active:not(.disabled-card) {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        /* Pop-in Animation */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Floating Animation for Hero SVG */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        /* Celebration & Mockery Animations */
+        @keyframes celebratePulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.18) rotate(-6deg); }
+            75% { transform: scale(1.18) rotate(6deg); }
+        }
+        .animate-celebrate {
+            animation: celebratePulse 0.7s ease-in-out infinite;
+        }
+
+        @keyframes mockShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-8px) rotate(-4deg); }
+            40% { transform: translateX(8px) rotate(4deg); }
+            60% { transform: translateX(-6px) rotate(-2deg); }
+            80% { transform: translateX(6px) rotate(2deg); }
+        }
+        .animate-mock {
+            animation: mockShake 0.55s ease-in-out infinite;
+        }
+
+        /* Money Increase / Decrease Effects */
+        @keyframes floatMoneyUp {
+            0% { opacity: 0; transform: translateY(10px) scale(0.88); }
+            20% { opacity: 1; transform: translateY(0px) scale(1.06); }
+            80% { opacity: 1; transform: translateY(-16px) scale(1); }
+            100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+        }
+        .animate-money-up {
+            animation: floatMoneyUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes floatMoneyDown {
+            0% { opacity: 0; transform: translateY(-10px) scale(0.88); }
+            20% { opacity: 1; transform: translateY(0px) scale(1.06); }
+            80% { opacity: 1; transform: translateY(14px) scale(1); }
+            100% { opacity: 0; transform: translateY(24px) scale(0.95); }
+        }
+        .animate-money-down {
+            animation: floatMoneyDown 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes moneyGainPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+            35% { transform: scale(1.09); box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .animate-money-gain {
+            animation: moneyGainPulse 0.95s ease-out;
+        }
+
+        @keyframes slotSpinBlur {
+            0% { transform: translateY(-6px) scale(0.96); filter: blur(1px); }
+            50% { transform: translateY(6px) scale(1.03); filter: blur(0px); }
+            100% { transform: translateY(0px) scale(1); filter: blur(0px); }
+        }
+        .animate-slot-reel {
+            animation: slotSpinBlur 0.14s linear infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* 3D Button Style (Blue Theme) */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 #1d4ed8;
+        }
+        .btn-3d:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #1d4ed8;
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1d4ed8;
+        }
+
+        .btn-3d-emerald {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 #0369a1;
+        }
+        .btn-3d-emerald:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #0369a1;
+        }
+        .btn-3d-emerald:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0369a1;
+        }
+
+        /* Custom Scrollbar */
+        .view-mode-btn {
+            transition: all 0.2s ease;
+        }
+        .view-mode-btn.is-active {
+            background: linear-gradient(135deg, #0284c7, #1d4ed8);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+        }
+
+        #device-viewport-shell {
+            transition: max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin 0.35s ease, padding 0.35s ease, border-radius 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        body.mode-mobile #device-viewport-shell {
+            max-width: 430px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(12px);
+            border: 6px solid #1e293b;
+            border-radius: 40px;
+            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.32), inset 0 0 0 2px rgba(255, 255, 255, 0.8);
+            overflow-x: hidden;
+            padding-bottom: 12px;
+        }
+
+        body.mode-mobile #top-hud {
+            border-top-left-radius: 34px;
+            border-top-right-radius: 34px;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        body.mode-mobile #choices-grid {
+            grid-template-columns: 1fr;
+        }
+
+        body.mode-pc #device-viewport-shell {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-pastel-mesh min-h-screen flex flex-col justify-between">
+
+    <!-- ==================== TOP HUD (Hidden on Start Screen) ==================== -->
+    <header id="top-hud" class="hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md shadow-sm border-b border-sky-100 px-3 py-2.5 sm:px-6">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Left: Career & Stage & Timer -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-sky-100 text-sky-800 px-3 py-1.5 rounded-2xl font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-inner">
+                    <span id="hud-stage-badge">บท 1/10</span>
+                </div>
+                <div id="hud-timer-box" class="bg-blue-100 border border-blue-300 text-blue-900 px-3 py-1.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm">
+                    <span>⏳</span>
+                    <span id="hud-timer">10:00</span>
+                </div>
+                <div class="hidden md:flex bg-white border border-sky-200 text-slate-700 px-3 py-1.5 rounded-2xl font-semibold text-xs sm:text-sm items-center gap-1.5 shadow-2xs">
+                    <span id="hud-career-icon">🎯</span>
+                    <span id="hud-career-name">กำลังเลือกอาชีพ</span>
+                </div>
+            </div>
+            <!-- Right: Money, Vault & Ledger Button -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <!-- Money Display -->
+                <div id="hud-money-box" class="relative bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm transition-colors">
+                    <span class="text-base sm:text-lg">💰</span>
+                    <div>
+                        <div class="text-[10px] text-emerald-600 leading-none font-medium">เงินคงเหลือ</div>
+                        <div id="hud-money" class="text-sm sm:text-base font-bold text-emerald-700 leading-tight">0 ฿</div>
+                    </div>
+                    <div id="hud-money-fx" class="hidden pointer-events-none absolute -bottom-7 right-1 z-40 px-2.5 py-0.5 rounded-full text-xs font-extrabold whitespace-nowrap shadow-md"></div>
+                </div>
+
+                <!-- Ledger / History Button -->
+                <button type="button" onclick="toggleHistoryModal(true)" class="bg-blue-100 hover:bg-blue-200 text-blue-800 p-2 sm:px-3 sm:py-1.5 rounded-2xl font-semibold text-xs sm:text-sm flex items-center gap-1 transition cursor-pointer shadow-sm" title="ดูสมุดบัญชีรายรับ-รายจ่าย">
+                    <span>📜</span>
+                    <span class="hidden sm:inline">สมุดบัญชี</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+
+        <!-- 1. START SCREEN -->
+        <section id="start-screen" class="max-w-2xl w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10 text-center border-2 border-sky-200 animate-pop-in">
+            <!-- Hero Illustration SVG -->
+            <div class="w-40 h-40 mx-auto mb-4 animate-float">
+                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                    <defs>
+                        <linearGradient id="finSkyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#E0F2FE" />
+                            <stop offset="100%" stop-color="#DBEAFE" />
+                        </linearGradient>
+                        <linearGradient id="growthBlueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#0284C7" />
+                            <stop offset="100%" stop-color="#1D4ED8" />
+                        </linearGradient>
+                        <linearGradient id="coinGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FDE047" />
+                            <stop offset="100%" stop-color="#F59E0B" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Soft Circular Backdrop -->
+                    <circle cx="100" cy="100" r="84" fill="url(#finSkyGrad)" stroke="#BAE6FD" stroke-width="4" />
+                    <circle cx="100" cy="100" r="66" fill="#FFFFFF" stroke="#E0F2FE" stroke-width="3" />
+                    <!-- Budget Bars (Smart Allocation) -->
+                    <rect x="54" y="114" width="16" height="28" rx="5" fill="#93C5FD" />
+                    <rect x="78" y="96" width="16" height="46" rx="5" fill="#38BDF8" />
+                    <rect x="102" y="78" width="16" height="64" rx="5" fill="#0284C7" />
+                    <!-- Rising Trend Line & Arrow -->
+                    <polyline points="52,102 80,82 108,64 140,46" fill="none" stroke="url(#growthBlueGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                    <polygon points="146,43 130,43 138,56" fill="#1D4ED8" />
+                    <!-- Gold Coin Emblem (Financial Value) -->
+                    <circle cx="136" cy="118" r="24" fill="url(#coinGoldGrad)" stroke="#D97706" stroke-width="3" />
+                    <circle cx="136" cy="118" r="18" fill="none" stroke="#FEF08A" stroke-width="2" stroke-dasharray="3 2" />
+                    <text x="136" y="125" text-anchor="middle" font-size="22" font-weight="800" fill="#92400E">฿</text>
+                </svg>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-bold text-slate-800 mb-3 tracking-tight">
+                ชีวิตนี้<span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-blue-700">ฉันเลือกเอง</span>
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base mb-6 max-w-xl mx-auto leading-relaxed">
+                เริ่มต้นชีวิตวัยทำงาน! ออกแบบเส้นทางชีวิตและการเงินในแบบของคุณเอง ค่อยๆ ก้าวผ่านแต่ละบทและลุ้นรับประสบการณ์ที่รออยู่ข้างหน้า!
+            </p>
+
+            <!-- Attractive Life Journey Preview & Highlights -->
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 sm:p-5 mb-6 text-left shadow-inner">
+                <div class="mb-3">
+                    <p class="text-slate-700 text-xs sm:text-sm leading-relaxed">
+                        ในโลกจริงไม่มีปุ่มย้อนเวลาให้กดแก้ตัว! ทุกการตัดสินใจของคุณจะถูกบันทึกเป็นบทเรียนและผลลัพธ์ทางการเงินทันที พร้อมลุ้นรับเหตุการณ์เซอร์ไพรส์ที่อาจพลิกเกมได้ทุกเมื่อ มาดูกันว่าคุณจะปั้นฐานะและใช้ชีวิตให้ปังได้แค่ไหน!
+                    </p>
+                </div>
+                <div class="flex flex-col items-center justify-center gap-1.5 mb-3.5 pt-2.5 border-t border-sky-200/70 text-center">
+                    <span class="text-base sm:text-lg font-bold text-sky-800">🌟 เส้นทางที่คุณจะได้สัมผัส</span>
+                    <span class="text-xs font-bold bg-white text-sky-700 border border-sky-200 px-3 py-0.5 rounded-full">ทุกการตัดสินใจมีผลต่อชีวิต</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                    <div class="bg-white border border-sky-100 rounded-xl p-3.5 shadow-2xs flex flex-col items-center justify-center gap-1.5">
+                        <span class="text-3xl sm:text-4xl leading-none" aria-hidden="true">💼</span>
+                        <span class="text-xs font-bold text-slate-800">จุดเริ่มต้นชีวิต</span>
+                        <span class="text-[11px] text-slate-500 leading-tight">ก้าวแรกสู่โลกการทำงาน</span>
+                    </div>
+                    <div class="bg-white border border-sky-100 rounded-xl p-3.5 shadow-2xs flex flex-col items-center justify-center gap-1.5">
+                        <span class="text-3xl sm:text-4xl leading-none" aria-hidden="true">📈</span>
+                        <span class="text-xs font-bold text-slate-800">ทางเลือกชีวิต</span>
+                        <span class="text-[11px] text-slate-500 leading-tight">วางแผนการเงินอย่างชาญฉลาด</span>
+                    </div>
+                    <div class="bg-white border border-sky-100 rounded-xl p-3.5 shadow-2xs flex flex-col items-center justify-center gap-1.5">
+                        <span class="text-3xl sm:text-4xl leading-none" aria-hidden="true">🎁</span>
+                        <span class="text-xs font-bold text-slate-800">เรื่องเซอร์ไพรส์</span>
+                        <span class="text-[11px] text-slate-500 leading-tight">ลุ้นสิ่งที่รออยู่ระหว่างทาง</span>
+                    </div>
+                    <div class="bg-white border border-sky-100 rounded-xl p-3.5 shadow-2xs flex flex-col items-center justify-center gap-1.5">
+                        <span class="text-3xl sm:text-4xl leading-none" aria-hidden="true">⏳</span>
+                        <span class="text-xs font-bold text-slate-800">บริหารเวลา</span>
+                        <span class="text-[11px] text-slate-500 leading-tight">วางแผนให้ทันเวลาที่กำหนด</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="start-game-btn" type="button" onclick="openRulesScreen()" class="btn-3d bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-lg sm:text-xl px-10 py-4 rounded-2xl inline-flex items-center gap-3 cursor-pointer">
+                <span>🚀 เปิดม่านชีวิตใหม่เลย!</span>
+            </button>
+        </section>
+
+        <!-- 1.5 RULES SCREEN (PAGE 2) -->
+        <section id="rules-screen" class="hidden max-w-2xl w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-xl p-6 sm:p-10 border-2 border-sky-200 animate-pop-in">
+            <div class="text-center mb-6">
+                <span class="inline-block bg-sky-100 text-sky-700 text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-2">
+                    📋 กติกาและเงื่อนไขการเล่น
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">
+                    อ่านกติกาก่อนเริ่มวางแผนชีวิต!
+                </h2>
+            </div>
+
+            <div class="space-y-3.5 text-left mb-8">
+                <div class="bg-sky-50 border border-sky-100 rounded-2xl p-4 flex items-start gap-3.5">
+                    <span class="text-2xl sm:text-3xl">🎲</span>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">1. สุ่มเงินทุนก้อนแรกตามเรทอาชีพ</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm mt-0.5">แต่ละอาชีพจะมีช่วงเงินทุนเริ่มต้นหลักล้านต่างกัน แม้เลือกอาชีพเดียวกันก็จะสุ่มได้ยอดเงินไม่เท่ากัน!</p>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 flex items-start gap-3.5">
+                    <span class="text-2xl sm:text-3xl">🎯</span>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">2. ตัดสินใจในแต่ละบทชีวิต</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm mt-0.5">แต่ละบทจะมีเรื่องราวเกริ่นนำและรายละเอียดงบประมาณชัดเจน เลือกเส้นทางที่เหมาะกับแผนการเงินของคุณได้เลย!</p>
+                    </div>
+                </div>
+
+                <div class="bg-cyan-50 border border-cyan-100 rounded-2xl p-4 flex items-start gap-3.5">
+                    <span class="text-2xl sm:text-3xl">🚨</span>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">3. รับมือเหตุการณ์ไม่คาดฝันระหว่างทาง</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm mt-0.5">ระหว่างเส้นทางชีวิตอาจมีเหตุการณ์ไม่คาดฝันหรือโอกาสพิเศษโผล่เข้ามาให้คุณตัดสินใจรับมือแบบไม่ทันตั้งตัว!</p>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 flex items-start gap-3.5">
+                    <span class="text-2xl sm:text-3xl">⏳</span>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">4. จับเวลา 10 นาที ปิดงบดุลให้ทัน!</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm mt-0.5">ต้องตัดสินใจให้ครบทุกบทภายในเวลา 10 นาที เพื่อรับฉายาประจำตัวตอนจบเกม</p>
+                    </div>
+                </div>
+
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-start gap-3.5">
+                    <span class="text-2xl sm:text-3xl">🔒</span>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">5. กดแล้วกดเลย ไม่สามารถย้อนกลับได้!</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm mt-0.5">เมื่อคลิกเลือกตัวเลือกหรือยืนยันการตัดสินใจแล้ว ระบบจะบันทึกผลทันทีและไม่สามารถย้อนกลับมาแก้ไขได้</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button type="button" onclick="backToStartScreen()" class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base transition cursor-pointer">
+                    ⬅️ กลับหน้าแรก
+                </button>
+                <button type="button" onclick="startGame()" class="btn-3d bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-base sm:text-lg px-8 py-3.5 rounded-2xl inline-flex items-center justify-center gap-2 cursor-pointer">
+                    <span>เข้าสู่เกมเลย!!! 🚀</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. GAMEPLAY STAGE SCREEN -->
+        <section id="stage-screen" class="hidden max-w-5xl w-full animate-pop-in">
+            <!-- Stage Header -->
+            <div class="text-center mb-6 sm:mb-8">
+                <div class="inline-flex items-center gap-2 bg-white/90 backdrop-blur px-4 py-1.5 rounded-full shadow-sm border border-sky-200 mb-2">
+                    <span id="stage-number-pill" class="text-xs sm:text-sm font-bold text-sky-600">บทที่ 1 จาก 10</span>
+                    <span class="text-slate-300">|</span>
+                    <span id="stage-category-pill" class="text-xs sm:text-sm font-medium text-slate-600">จุดเริ่มต้นของชีวิต</span>
+                </div>
+                <h2 id="stage-title" class="text-2xl sm:text-4xl font-bold text-slate-800 mb-2">
+                    เลือกอาชีพและรับเงินทุนก้อนแรก!
+                </h2>
+                <p id="stage-subtitle" class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
+                    แต่ละอาชีพมีเรทเงินทุนเริ่มต้นหลักล้านต่างกัน! เลือกอาชีพที่ใช่แล้วลุ้นยอดเงินก้อนแรกของคุณ
+                </p>
+            </div>
+
+            <!-- Stage Info Banner -->
+            <div class="max-w-md mx-auto bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2 mb-6 flex items-center justify-center gap-2 text-sky-800 text-xs sm:text-sm shadow-sm">
+                <span>🎯</span>
+                <span>คลิกเลือกการ์ดเพื่อดูรายละเอียดงบประมาณและบันทึกเข้าบัญชี!</span>
+            </div>
+
+            <!-- Choices Grid -->
+            <div id="choices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 justify-center">
+                <!-- Cards injected dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- 2.5 CHAPTER INTRO & PREVIOUS BALANCE SUMMARY SCREEN -->
+        <section id="intro-screen" class="hidden max-w-2xl w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-6 sm:p-10 text-center border-2 border-sky-200 animate-pop-in">
+            <div class="inline-flex items-center gap-2 bg-sky-50 border border-sky-200 px-4 py-1.5 rounded-full mb-3">
+                <span id="intro-chapter-badge" class="text-xs sm:text-sm font-bold text-sky-700">บทที่ 2 จาก 10</span>
+                <span class="text-slate-300">|</span>
+                <span id="intro-category-badge" class="text-xs sm:text-sm font-medium text-slate-600">ที่อยู่อาศัย</span>
+            </div>
+
+            <div id="intro-icon" class="text-6xl sm:text-7xl my-2 animate-float">🏠</div>
+
+            <h2 id="intro-title" class="text-2xl sm:text-3xl font-bold text-slate-800 mb-3">
+                ถึงเวลาหาพื้นที่ปลอดภัยที่เป็นของเรา!
+            </h2>
+
+            <!-- Situation Story Box -->
+            <div class="bg-sky-50/90 border border-sky-200 rounded-2xl p-5 sm:p-6 mb-7 text-left shadow-inner">
+                <div class="text-[11px] font-extrabold uppercase tracking-wide text-sky-700 mb-1.5">
+                    📖 สถานการณ์บทถัดไป
+                </div>
+                <p id="intro-story" class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                    เรื่องราวเกริ่นนำของบทถัดไป...
+                </p>
+            </div>
+
+            <button type="button" onclick="continueFromChapterIntro()" class="btn-3d bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-base sm:text-lg px-8 py-4 rounded-2xl inline-flex items-center justify-center gap-2 cursor-pointer">
+                <span id="intro-next-btn-text">ไปเลือกที่อยู่อาศัยกันเลย ➡️</span>
+            </button>
+        </section>
+
+        <!-- 3. FINAL SUMMARY SCREEN -->
+        <section id="summary-screen" class="hidden max-w-4xl w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-6 sm:p-10 border-2 border-sky-200 animate-pop-in">
+            <div class="text-center mb-6">
+                <span class="inline-block bg-sky-100 text-sky-700 text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-2">
+                    🏁 บทสรุปเส้นทางชีวิต
+                </span>
+                <div id="summary-rank-emoji" class="text-6xl sm:text-7xl my-3 animate-bounce">🏆</div>
+                <h2 id="summary-rank-title" class="text-2xl sm:text-4xl font-bold text-slate-800 mb-2">
+                    ฉายา: เศรษฐีเงินออมตัวจริง!
+                </h2>
+                <p id="summary-rank-desc" class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">
+                    คุณบริหารเงินได้อย่างยอดเยี่ยม มีทั้งเงินเก็บและความสุขที่สมดุล!
+                </p>
+            </div>
+
+            <!-- Financial Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-8">
+                <div class="bg-sky-50 border border-sky-100 rounded-2xl p-4 text-center">
+                    <div class="text-xs text-sky-600 font-medium mb-1">รายรับรวมทั้งหมด</div>
+                    <div id="sum-income" class="text-lg sm:text-xl font-bold text-sky-700">+0 ฿</div>
+                </div>
+                <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4 text-center">
+                    <div class="text-xs text-rose-600 font-medium mb-1">รายจ่ายรวมทั้งหมด</div>
+                    <div id="sum-expense" class="text-lg sm:text-xl font-bold text-rose-600">-0 ฿</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+                    <div class="text-xs text-emerald-700 font-medium mb-1">เงินคงเหลือสุทธิ</div>
+                    <div id="sum-balance" class="text-lg sm:text-xl font-bold text-emerald-700">0 ฿</div>
+                </div>
+            </div>
+
+            <!-- Timeline Recap -->
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <span>📖</span> เส้นทางชีวิตที่คุณเลือกตลอดทั้งเกม
+                </h3>
+                <div id="summary-timeline" class="bg-sky-50/50 rounded-2xl p-4 max-h-72 overflow-y-auto space-y-2.5 border border-sky-100">
+                    <!-- Timeline items injected by JS -->
+                </div>
+            </div>
+
+            <!-- Restart Button -->
+            <div class="text-center">
+                <button type="button" onclick="resetGame()" class="btn-3d bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-2 cursor-pointer">
+                    <span>🔄 เล่นใหม่อีกครั้ง (ลองเส้นทางอื่น)</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== CHOICE CONFIRMATION MODAL ==================== -->
+    <div id="confirm-choice-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border-4 border-sky-300 text-center animate-pop-in">
+            <div class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-3">
+                <span>🤔</span>
+                <span>ยืนยันการตัดสินใจ</span>
+            </div>
+
+            <div id="confirm-choice-visual" class="w-24 h-24 mx-auto mb-2 flex items-center justify-center">
+                <!-- Injected via JS -->
+            </div>
+
+            <h3 id="confirm-choice-title" class="text-xl sm:text-2xl font-bold text-slate-800 mb-1.5">
+                ชื่อตัวเลือก
+            </h3>
+
+            <p id="confirm-choice-hint" class="text-slate-600 text-xs sm:text-sm leading-relaxed mb-4">
+                รายละเอียดตัวเลือก...
+            </p>
+
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 mb-5 text-xs sm:text-sm text-sky-900 font-medium">
+                ยืนยันคำตอบนี้ใช่ไหม? เมื่อกดยืนยันแล้วระบบจะบันทึกผลทันทีและไม่สามารถย้อนกลับได้
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" onclick="cancelChoiceConfirmation()" class="flex-1 px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm sm:text-base transition cursor-pointer">
+                    ⬅️ เปลี่ยนใจ
+                </button>
+                <button type="button" onclick="confirmPendingChoice()" class="flex-1 btn-3d-emerald bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm sm:text-base py-3.5 px-4 rounded-2xl cursor-pointer">
+                    ✅ ยืนยันคำตอบ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== REVEAL MODAL (STEP 1: CHOICE & BUDGET / STEP 2: NET SUMMARY & BALANCE) ==================== -->
+    <div id="reveal-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4">
+        <div id="reveal-card" class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-4 border-sky-200 text-center animate-pop-in relative overflow-hidden transition-all">
+            <div id="reveal-fx-banner" class="text-xs font-extrabold tracking-wide uppercase py-1 px-3 rounded-full inline-block mb-2">
+                ผลลัพธ์จากการตัดสินใจของคุณ!
+            </div>
+
+            <div id="reveal-visual" class="w-24 h-24 mx-auto mb-2 flex items-center justify-center">
+                <!-- Injected via JS -->
+            </div>
+
+            <div id="reveal-reaction-tag" class="text-sm sm:text-base font-extrabold mb-1">
+                ยอดเยี่ยม! บันทึกเข้าบัญชีเรียบร้อย
+            </div>
+
+            <h3 id="reveal-title" class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">
+                ชื่อตัวเลือก
+            </h3>
+
+            <!-- Step 1 Content: Story + Itemized Budget -->
+            <div id="reveal-step-1">
+                <div id="reveal-story-box" class="bg-sky-50 border border-sky-200 rounded-2xl p-4 mb-4 text-left">
+                    <p id="reveal-story" class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        รายละเอียดเหตุการณ์...
+                    </p>
+                </div>
+
+                <div id="reveal-breakdown-box" class="bg-slate-50 rounded-2xl p-4 mb-5 border border-slate-200">
+                    <div id="reveal-breakdown" class="text-xs sm:text-sm text-slate-600 space-y-1.5">
+                        <!-- Breakdown lines -->
+                    </div>
+                </div>
+
+                <button type="button" id="reveal-step1-next-btn" onclick="goToRevealBalanceStep()" class="w-full btn-3d-emerald bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-base sm:text-lg py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                    <span>ดูยอดคงเหลือ ➡️</span>
+                </button>
+            </div>
+
+            <!-- Step 2 Content: Net Summary & Before/After Balance -->
+            <div id="reveal-step-2" class="hidden">
+                <div id="reveal-finance-box" class="relative bg-slate-50 rounded-2xl p-4 mb-5 border border-slate-200 space-y-3 overflow-hidden">
+                    <div class="flex justify-between items-center font-bold text-base sm:text-lg">
+                        <span>สรุปยอดสุทธิ:</span>
+                        <span id="reveal-net-amount" class="text-emerald-600">+0 ฿</span>
+                    </div>
+                    <div id="reveal-balance-row" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-wrap justify-between items-center gap-1 text-xs sm:text-sm font-bold transition-all">
+                        <span class="text-slate-600">ยอดคงเหลือหลังรายการนี้:</span>
+                        <span id="reveal-balance-flow" class="text-slate-800">0 ฿ ➔ 0 ฿</span>
+                    </div>
+                    <div id="reveal-money-fx-badge" class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold"></div>
+                </div>
+
+                <button type="button" onclick="proceedToNextStage()" class="w-full btn-3d-emerald bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-base sm:text-lg py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                    <span id="reveal-next-btn-text">ไปบทถัดไป ➡️</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SALARY SLOT MACHINE MODAL ==================== -->
+    <div id="salary-slot-modal" class="hidden fixed inset-0 z-50 bg-sky-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-4 border-sky-400 text-center animate-pop-in relative overflow-hidden">
+            <div class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-2">
+                <span>🎡</span>
+                <span>ลุ้นทุนก้อนแรกตามเรทอาชีพของคุณ!</span>
+            </div>
+
+            <div id="slot-career-icon" class="text-5xl my-2">🧮</div>
+            <h3 id="slot-career-title" class="text-xl sm:text-2xl font-bold text-slate-800 mb-1">
+                นักบัญชีการเงิน
+            </h3>
+            <p id="slot-range-label" class="text-xs sm:text-sm text-slate-500 mb-4">
+                ช่วงเงินทุนเริ่มต้น: 1,800,000 - 2,600,000 ฿
+            </p>
+
+            <!-- Slot Reel Box -->
+            <div class="bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 border-4 border-sky-400 rounded-2xl p-5 mb-5 shadow-inner">
+                <div class="text-[11px] uppercase tracking-wider text-sky-300 font-bold mb-1">ทุนตั้งต้นที่เปิดได้</div>
+                <div id="salary-slot-reel" class="text-3xl sm:text-4xl font-black text-emerald-400 tracking-wide">
+                    1,800,000 ฿
+                </div>
+            </div>
+
+            <div id="salary-slot-result-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 mb-5 text-xs sm:text-sm text-emerald-900">
+                <span id="salary-slot-story"></span>
+            </div>
+
+            <button type="button" id="salary-slot-continue-btn" onclick="finishSalarySlotAndReveal()" disabled class="w-full py-3.5 rounded-2xl bg-slate-200 text-slate-500 font-bold text-base sm:text-lg transition cursor-not-allowed">
+                กำลังลุ้นทุนตั้งต้นก้อนแรก... 🎡
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== RANDOM CRISIS EVENT MODAL ==================== -->
+    <div id="crisis-modal" class="hidden fixed inset-0 z-50 bg-rose-950/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-rose-400 text-center animate-pop-in relative overflow-hidden">
+            <div class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-700 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full mb-3 animate-pulse">
+                <span>🚨</span>
+                <span>BREAKING NEWS : เหตุการณ์ด่วนไม่คาดฝัน!</span>
+            </div>
+
+            <div id="crisis-icon" class="text-6xl sm:text-7xl my-2 animate-bounce">🌊</div>
+
+            <h3 id="crisis-title" class="text-xl sm:text-2xl font-bold text-gray-800 mb-2">
+                ด่วน! พายุถล่ม น้ำท่วมใหญ่ฉับพลัน!
+            </h3>
+
+            <p id="crisis-desc" class="text-gray-600 text-sm sm:text-base mb-5 leading-relaxed">
+                รายละเอียดเหตุการณ์ฉุกเฉิน...
+            </p>
+
+            <div id="crisis-choices" class="space-y-2.5 text-left">
+                <!-- Buttons injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LOTTERY NUMBER PICKER MODAL ==================== -->
+    <div id="lottery-modal" class="hidden fixed inset-0 z-50 bg-sky-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-4 border-sky-400 text-center animate-pop-in relative overflow-hidden">
+            <div class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-2">
+                <span>🎫</span>
+                <span>แผงลอตเตอรี่หน้าบูธบัญชี! (เหมาชุด 50,000 ฿)</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800 mb-1">เลือกเลขเด็ด 2 ตัวท้ายของคุณ</h3>
+            <p class="text-slate-500 text-xs sm:text-sm mb-4">ชอบเลขไหนจิ้มเลย! ลุ้นรางวัลใหญ่ 1,000,000 บาทในหน้าถัดไป</p>
+
+            <div class="bg-gradient-to-r from-sky-100 via-blue-50 to-sky-100 border-2 border-dashed border-sky-500 rounded-2xl p-3 mb-4 flex items-center justify-between px-5 shadow-inner">
+                <div class="text-left">
+                    <div class="text-[10px] font-bold text-sky-700 uppercase">สลากเสี่ยงโชคของคุณ</div>
+                    <div class="text-xs text-slate-600">งวดประจำเปิดบ้านวิชาการ</div>
+                </div>
+                <div id="selected-lotto-display" class="text-3xl font-black text-blue-600 tracking-widest bg-white px-4 py-1 rounded-xl border border-sky-300 shadow-sm">
+                    --
+                </div>
+            </div>
+
+            <div id="lottery-number-grid" class="grid grid-cols-2 gap-3 mb-5">
+                <!-- Numbers injected via JS -->
+            </div>
+
+            <div class="space-y-2.5">
+                <button type="button" id="buy-lotto-btn" onclick="submitLotteryNumber()" disabled class="w-full py-3.5 rounded-2xl bg-slate-300 text-slate-500 font-bold text-base sm:text-lg transition cursor-not-allowed">
+                    กรุณาเลือกเลขบนแผงก่อน 👆
+                </button>
+                <button type="button" id="skip-lotto-btn" onclick="skipLotteryPurchase()" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-sm sm:text-base transition cursor-pointer">
+                    🙅‍♀️ ไม่ซื้อ (เก็บเงิน 50,000 ฿ ไว้สบายใจ)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LOTTERY DRAW RESULT SCREEN ==================== -->
+    <div id="lottery-result-modal" class="hidden fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div id="lotto-res-card" class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-4 border-sky-300 text-center animate-pop-in relative overflow-hidden">
+            <div class="inline-block bg-sky-100 text-sky-800 text-xs font-extrabold px-3.5 py-1 rounded-full mb-3">
+                📺 ถ่ายทอดสดผลการออกรางวัลสลากกินแบ่ง!
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-3">
+                    <div class="text-xs font-bold text-sky-800 mb-1">เลขที่ออกรางวัล</div>
+                    <div id="lotto-winning-num" class="text-4xl font-black text-sky-600 tracking-wider">--</div>
+                </div>
+                <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-3">
+                    <div class="text-xs font-bold text-blue-800 mb-1">เลขที่คุณซื้อ</div>
+                    <div id="lotto-user-num" class="text-4xl font-black text-blue-700 tracking-wider">24</div>
+                </div>
+            </div>
+
+            <div id="lotto-res-emoji" class="text-6xl sm:text-7xl my-2">🎰</div>
+
+            <h3 id="lotto-res-title" class="text-2xl sm:text-3xl font-extrabold mb-2 text-sky-800">
+                กำลังหมุนวงล้อสุ่มเสี่ยงโชคออกรางวัล...
+            </h3>
+
+            <div id="lotto-res-story-box" class="bg-sky-50 border border-sky-200 text-slate-700 rounded-2xl p-4 mb-4 text-sm sm:text-base leading-relaxed">
+                ลุ้นไปพร้อมกันว่าเลข 2 ตัวท้ายจะออกมาเป็นเลขอะไร!
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-3.5 mb-5 border border-slate-200 flex justify-between items-center font-bold text-base sm:text-lg">
+                <span>สรุปยอดเงินงวดนี้:</span>
+                <span id="lotto-res-money" class="text-slate-500">รอผลวงล้อสุ่มเสี่ยงโชค...</span>
+            </div>
+
+            <button type="button" id="lotto-continue-btn" onclick="finishLotteryAndContinue()" disabled class="w-full py-3.5 rounded-2xl bg-slate-200 text-slate-500 font-bold text-base sm:text-lg transition cursor-not-allowed">
+                กำลังหมุนวงล้อสุ่มเสี่ยงโชค... 🎡
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== TRANSACTION HISTORY MODAL ==================== -->
+    <div id="history-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-sky-200 animate-pop-in">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                <h3 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <span>📜</span> สมุดบัญชีรายรับ-รายจ่าย
+                </h3>
+                <button type="button" onclick="toggleHistoryModal(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-600 w-8 h-8 rounded-full font-bold flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <div id="history-list" class="max-h-80 overflow-y-auto space-y-2.5 pr-1">
+                <p class="text-center text-gray-400 py-8 text-sm">ยังไม่มีรายการเดินบัญชี</p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-gray-100 flex justify-between items-center font-bold text-gray-800">
+                <span>เงินคงเหลือปัจจุบัน:</span>
+                <span id="history-total-balance" class="text-emerald-600 text-lg">0 ฿</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-gray-400 py-3">
+        เกมจำลองการดำเนินชีวิต (Life Path Simulator) • กิจกรรมเปิดบ้านวิชาการ สาขาบัญชี
+    </footer>
+
+    <!-- ==================== JAVASCRIPT GAME LOGIC ==================== -->
+    <script>
+        // ==================== SOUND EFFECTS (Tone.js with Safe Fallback) ====================
+        let synth = null;
+
+        // Safely initialize Tone.js synthesizer on user interaction
+        function initAudio() {
+            try {
+                if (!synth && typeof Tone !== 'undefined' && Tone.PolySynth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                }
+                if (typeof Tone !== 'undefined' && Tone.start && Tone.context && Tone.context.state !== 'running') {
+                    Tone.start().catch(() => {});
+                }
+            } catch (e) {
+                synth = null;
+            }
+        }
+
+        function playSound(type) {
+            try {
+                if (!synth) return;
+                if (type === 'click') synth.triggerAttackRelease(["C5"], "16n");
+                if (type === 'good') synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n");
+                if (type === 'bad') synth.triggerAttackRelease(["D3", "C3"], "4n");
+                if (type === 'alarm') synth.triggerAttackRelease(["A4", "F4", "A4", "F4"], "16n");
+            } catch (e) {}
+        }
+
+        // ==================== CUSTOM SVG ILLUSTRATIONS FOR HOUSES & ITEMS ====================
+        const SVGS = {
+            houseCheap: `
+                <svg viewBox="0 0 160 120" class="w-32 h-24 mx-auto">
+                    <rect x="20" y="95" width="120" height="8" rx="4" fill="#A7F3D0"/>
+                    <rect x="35" y="52" width="90" height="45" fill="#D97706" rx="2"/>
+                    <line x1="35" y1="64" x2="125" y2="64" stroke="#92400E" stroke-width="2"/>
+                    <line x1="35" y1="76" x2="125" y2="76" stroke="#92400E" stroke-width="2"/>
+                    <polygon points="28,54 80,22 132,54" fill="#059669"/>
+                    <rect x="70" y="70" width="20" height="27" fill="#78350F" rx="2"/>
+                    <rect x="45" y="68" width="16" height="14" fill="#FEF3C7" stroke="#92400E" stroke-width="2"/>
+                    <rect x="99" y="68" width="16" height="14" fill="#FEF3C7" stroke="#92400E" stroke-width="2"/>
+                </svg>
+            `,
+            houseMid: `
+                <svg viewBox="0 0 160 120" class="w-32 h-24 mx-auto">
+                    <rect x="15" y="96" width="130" height="8" rx="4" fill="#BAE6FD"/>
+                    <rect x="32" y="46" width="96" height="52" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+                    <polygon points="26,48 80,16 134,48" fill="#0284C7"/>
+                    <rect x="44" y="56" width="22" height="16" rx="2" fill="#7DD3FC" stroke="#0284C7" stroke-width="2"/>
+                    <rect x="94" y="56" width="22" height="16" rx="2" fill="#7DD3FC" stroke="#0284C7" stroke-width="2"/>
+                    <rect x="70" y="72" width="20" height="26" rx="2" fill="#38BDF8"/>
+                    <circle cx="28" cy="86" r="10" fill="#34D399"/>
+                    <rect x="26" y="86" width="4" height="10" fill="#78350F"/>
+                </svg>
+            `,
+            houseLux: `
+                <svg viewBox="0 0 160 120" class="w-32 h-24 mx-auto">
+                    <rect x="10" y="96" width="140" height="8" rx="4" fill="#E0E7FF"/>
+                    <rect x="25" y="42" width="75" height="56" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+                    <rect x="100" y="54" width="36" height="44" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+                    <polygon points="20,44 62,14 105,44" fill="#B45309"/>
+                    <rect x="36" y="54" width="18" height="16" rx="2" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                    <rect x="64" y="54" width="18" height="16" rx="2" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                    <rect x="102" y="78" width="32" height="18" rx="3" fill="#38BDF8"/>
+                </svg>
+            `,
+            carCheap: `
+                <svg viewBox="0 0 160 100" class="w-32 h-20 mx-auto">
+                    <rect x="20" y="78" width="120" height="6" rx="3" fill="#E2E8F0"/>
+                    <path d="M32 62 L42 38 L92 38 L112 54 L128 58 L128 72 L32 72 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+                    <path d="M46 42 L88 42 L103 54 L46 54 Z" fill="#E0F2FE"/>
+                    <circle cx="52" cy="72" r="10" fill="#1E293B"/>
+                    <circle cx="52" cy="72" r="4" fill="#CBD5E1"/>
+                    <circle cx="110" cy="72" r="10" fill="#1E293B"/>
+                    <circle cx="110" cy="72" r="4" fill="#CBD5E1"/>
+                </svg>
+            `,
+            carMid: `
+                <svg viewBox="0 0 160 100" class="w-32 h-20 mx-auto">
+                    <rect x="18" y="78" width="124" height="6" rx="3" fill="#DCFCE7"/>
+                    <path d="M26 62 L44 34 L106 34 L132 54 L134 72 L26 72 Z" fill="#10B981" stroke="#047857" stroke-width="2"/>
+                    <path d="M48 38 L102 38 L122 52 L48 52 Z" fill="#D1FAE5"/>
+                    <circle cx="50" cy="72" r="11" fill="#0F172A"/>
+                    <circle cx="50" cy="72" r="5" fill="#6EE7B7"/>
+                    <circle cx="112" cy="72" r="11" fill="#0F172A"/>
+                    <circle cx="112" cy="72" r="5" fill="#6EE7B7"/>
+                </svg>
+            `,
+            carLux: `
+                <svg viewBox="0 0 160 100" class="w-32 h-20 mx-auto">
+                    <rect x="15" y="78" width="130" height="6" rx="3" fill="#FEF3C7"/>
+                    <path d="M20 64 L48 42 L98 38 L138 56 L138 72 L20 72 Z" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+                    <path d="M54 44 L94 41 L114 54 L54 54 Z" fill="#1E293B"/>
+                    <circle cx="48" cy="72" r="11" fill="#111827"/>
+                    <circle cx="48" cy="72" r="5" fill="#FBBF24"/>
+                    <circle cx="116" cy="72" r="11" fill="#111827"/>
+                    <circle cx="116" cy="72" r="5" fill="#FBBF24"/>
+                </svg>
+            `
+        };
+
+        /**
+         * Game chapters definition. Stage 1 rolls initial capital based on career range;
+         * Stages 2-10 use transparent budgets and clear lifestyle/financial impacts.
+         */
+        const STAGES = [
+            {
+                stageNum: 1,
+                category: "จุดเริ่มต้นของชีวิต",
+                title: "เลือกอาชีพและรับเงินทุนก้อนแรก!",
+                subtitle: "แต่ละอาชีพมีเรทเงินทุนเริ่มต้นหลักล้านต่างกัน! เลือกอาชีพที่ใช่แล้วลุ้นยอดเงินก้อนแรกของคุณ",
+                introIcon: "💼",
+                introTitle: "ก้าวแรกสู่วัยทำงานเต็มตัว!",
+                introStory: "เส้นทางชีวิตวัยทำงานกำลังเปิดฉากขึ้นตรงหน้าคุณ! จากนักศึกษาที่เคยพึ่งพากำลังใจและแผนการเรียน วันนี้คุณกำลังจะก้าวเข้าสู่โลกความจริงที่ทุกจังหวะชีวิตผูกพันกับการวางแผนและการตัดสินใจ อาชีพที่คุณเลือกในวันนี้จะปูพื้นฐานทั้งมุมมองการเงิน จังหวะชีวิต และเงินทุนตั้งต้นก้อนแรก และคุณพร้อมจะหยิบหมวกอาชีพไหนขึ้นมาสวมแล้วออกวิ่งสู่ความฝันหรือยัง?",
+                introBtnText: "ไปเลือกอาชีพกันเลย ➡️",
+                choices: [
+                    {
+                        id: "career_acct",
+                        icon: "🧮",
+                        tag: "สายตัวเลข & วางแผน",
+                        name: "นักบัญชี / ที่ปรึกษาการเงิน",
+                        hint: "อ่านเกมตัวเลขและวางแผนอนาคตอย่างเฉียบคม เลือกเส้นทางนี้เพื่อหมุนวงล้อเงินทุนก้อนแรกของคุณ",
+                        randomCapitalRange: [4800000, 6200000],
+                        careerLabel: "นักบัญชีการเงิน",
+                        careerIcon: "🧮",
+                        story: "คุณเริ่มต้นเส้นทางด้วยการเป็นที่ปรึกษาการเงินและบัญชีให้ทั้งคนรุ่นใหม่และธุรกิจเติบโต ลูกค้าไว้วางใจจนได้เงินทุนตั้งต้นก้อนโต พร้อมทักษะอ่านเกมตัวเลขที่ช่วยให้ทุกก้าวต่อไปมีชั้นเชิงมากขึ้น!",
+                        baseAmount: 5500000,
+                        extraEffect: null,
+                        isGood: true
+                    },
+                    {
+                        id: "career_creator",
+                        icon: "📱",
+                        tag: "สายครีเอเตอร์ & สื่อ",
+                        name: "คอนเทนต์ครีเอเตอร์ / ยูทูบเบอร์",
+                        hint: "สร้างสรรค์เรื่องราวให้คนทั้งฟีดหยุดดูและกดติดตาม เลือกเส้นทางนี้เพื่อหมุนวงล้อเงินทุนก้อนแรกของคุณ",
+                        randomCapitalRange: [4500000, 6800000],
+                        careerLabel: "ครีเอเตอร์สายไวรัล",
+                        careerIcon: "📱",
+                        story: "คลิปไอเดียสร้างสรรค์และมุมมองไม่เหมือนใครของคุณพุ่งติดเทรนด์ข้ามคืน! แบรนด์และสปอนเซอร์รายใหญ่เทงบก้อนแรกให้แบบจุกๆ เปิดประตูสู่โลกครีเอเตอร์เต็มตัวที่ทั้งสนุกและท้าทาย!",
+                        baseAmount: 5600000,
+                        extraEffect: null,
+                        isGood: true
+                    },
+                    {
+                        id: "career_doctor",
+                        icon: "🩺",
+                        tag: "สายสุขภาพ & วิชาชีพเฉพาะ",
+                        name: "แพทย์ / เภสัชกรคลินิก",
+                        hint: "วิชาชีพเฉพาะทางที่แบกรับความรับผิดชอบสูงแต่สร้างฐานะได้มั่นคง เลือกเพื่อหมุนวงล้อเงินทุนก้อนแรก",
+                        randomCapitalRange: [5200000, 6600000],
+                        careerLabel: "หมอ / เภสัชกร",
+                        careerIcon: "🩺",
+                        story: "ความมุ่งมั่นทุ่มเทในสายงานสุขภาพทำให้คุณได้รับเงินทุนก้อนแรกมั่นคงสูงมาก ทุกเคสที่คุณดูแลคือความไว้วางใจของผู้คน แม้ตารางเวลาจะแน่นแค่ไหน แต่ฐานะเริ่มต้นของคุณก็แข็งแกร่งไม่แพ้ใคร!",
+                        baseAmount: 5900000,
+                        extraEffect: null,
+                        isGood: true
+                    },
+                    {
+                        id: "career_chef",
+                        icon: "🍳",
+                        tag: "สายอาหาร & ไลฟ์สไตล์",
+                        name: "เชฟ / เจ้าของคาเฟ่สไตล์โฮมมี่",
+                        hint: "เปลี่ยนความหลงใหลในรสชาติและบรรยากาศอบอุ่นให้กลายเป็นจุดหมายปลายทาง เลือกเพื่อหมุนวงล้อเงินทุน",
+                        randomCapitalRange: [4600000, 6000000],
+                        careerLabel: "เชฟเจ้าของร้าน",
+                        careerIcon: "🍳",
+                        story: "เมนูซิกเนเจอร์ฝีมือคุณครองใจลูกค้าประจำตั้งแต่เปิดร้านแรกๆ นักลงทุนและพาร์ตเนอร์เห็นแววความสำเร็จจนร่วมหุ้นเปิดพอร์ตทุนก้อนแรกให้เริ่มต้นสร้างอาณาจักรความอร่อยในแบบของคุณ!",
+                        baseAmount: 5300000,
+                        extraEffect: null,
+                        isGood: true
+                    },
+                    {
+                        id: "career_dev",
+                        icon: "💻",
+                        tag: "สายเทคโนโลยี & ดิจิทัล",
+                        name: "นักพัฒนาแอป / ฟรีแลนซ์สายเทค",
+                        hint: "ปั้นระบบอัจฉริยะและโซลูชันดิจิทัลที่ตอบโจทย์โลกยุคใหม่ เลือกเส้นทางนี้เพื่อหมุนวงล้อเงินทุนก้อนแรก",
+                        randomCapitalRange: [4700000, 6500000],
+                        careerLabel: "นักพัฒนาสายเทค",
+                        careerIcon: "💻",
+                        story: "คุณรับโปรเจกต์ระบบอัจฉริยะให้บริษัทต่างประเทศและแก้ปัญหาซับซ้อนได้ตรงจุด สำเร็จลุล่วงจนรับค่าตอบแทนก้อนแรกหลักล้านแบบเต็มเม็ดเต็มหน่วย พร้อมเปิดพอร์ตการทำงานระดับโลก!",
+                        baseAmount: 5600000,
+                        extraEffect: null,
+                        isGood: true
+                    }
+                ]
+            },
+            {
+                stageNum: 2,
+                category: "ที่อยู่อาศัย",
+                title: "เลือกที่อยู่อาศัยหลังแรกของชีวิต!",
+                subtitle: "เลือกบ้านหรือคอนโดให้เหมาะกับงบประมาณและไลฟ์สไตล์ของคุณ",
+                introIcon: "🏠",
+                introTitle: "ถึงเวลาหาพื้นที่ปลอดภัยที่เป็นของเรา!",
+                introStory: "เมื่อมีเงินทุนตั้งต้นอยู่ในมือ ชีวิตเริ่มเข้าที่เข้าทางมากขึ้น หลังเลิกงานหรือในวันที่อยากพักใจจากโลกวุ่นวาย คุณเริ่มมองหาที่อยู่อาศัยหลังแรกเพื่อพักผ่อน เติมพลัง และสร้างฐานชีวิตของตัวเอง แต่ละทำเลและรูปแบบบ้านก็มีเสน่ห์ ค่าใช้จ่ายแฝง และจังหวะชีวิตที่ต่างกัน ลองชั่งน้ำหนักดูว่าบ้านแบบไหนคือคำตอบที่ใช่สำหรับคุณ!",
+                introBtnText: "ไปเลือกที่อยู่อาศัยกันเลย ➡️",
+                choices: [
+                    {
+                        id: "house_studio",
+                        icon: "🏢",
+                        customSvg: SVGS.houseCheap,
+                        tag: "สายประหยัด & คล่องตัว",
+                        name: "คอนโดสตูดิโอทำเลดี",
+                        hint: "ติดรถไฟฟ้า เดินทางสะดวก ไม่ต้องเสียเวลาดูแลพื้นที่ใหญ่ เหมาะกับสายคล่องตัวที่อยากเก็บเงินไว้ต่อยอด",
+                        baseAmount: -650000,
+                        extraEffect: { label: "ค่าบิวท์อิน & เครื่องใช้ไฟฟ้า", amount: -120000 },
+                        story: "ทำเลเดินทางสะดวกสุดๆ ประหยัดเวลาเดินทางและประหยัดเงินต้นไปได้เยอะ แถมยังมีเงินเหลือเก็บไว้หมุนต่อหรือรับมือเหตุการณ์ไม่คาดฝันอีกเพียบ!",
+                        isGood: true
+                    },
+                    {
+                        id: "house_townhome",
+                        icon: "🏡",
+                        customSvg: SVGS.houseMid,
+                        tag: "สายครอบครัวเริ่มต้น",
+                        name: "ทาวน์โฮม 2 ชั้นชานเมือง",
+                        hint: "มีพื้นที่แยกสัดส่วนชัดเจน พร้อมมุมสวนเล็กๆ และครัวทำอาหาร เหมาะกับคนที่อยากได้พื้นที่เติบโตระยะยาว",
+                        baseAmount: -1150000,
+                        extraEffect: { label: "จัดสวนหน้าบ้าน & ต่อเติมครัว", amount: -180000 },
+                        story: "มีพื้นที่ปลูกต้นไม้และทำครัวปิ้งย่างได้สบายใจ เพื่อนบ้านน่ารัก บรรยากาศอบอุ่นกำลังดี เป็นฐานชีวิตที่ให้ทั้งความสบายใจและพื้นที่ขยับขยาย!",
+                        isGood: true
+                    },
+                    {
+                        id: "house_villa",
+                        icon: "🏰",
+                        customSvg: SVGS.houseLux,
+                        tag: "สายหรูหรา อลังการ",
+                        name: "บ้านเดี่ยวพูลวิลล่าหรู",
+                        hint: "ความเป็นส่วนตัวสูงสุด พื้นที่กว้างขวาง และสระว่ายน้ำส่วนตัว แลกมาด้วยงบลงทุนและค่าดูแลที่สูงขึ้น",
+                        baseAmount: -1950000,
+                        extraEffect: { label: "ค่าส่วนกลางหรู & ระบบสระว่ายน้ำ", amount: -350000 },
+                        story: "บ้านสวยระดับนิตยสาร! ว่ายน้ำได้ทุกเช้า มีพื้นที่ต้อนรับแขกและพักผ่อนเต็มสตรีม เป็นรางวัลชิ้นใหญ่ที่เติมเต็มไลฟ์สไตล์หรูหราตามแผนที่คุณเลือกเอง!",
+                        isGood: true
+                    }
+                ]
+            },
+            {
+                stageNum: 3,
+                category: "ยานพาหนะ",
+                title: "ถอยรถคู่ใจคันแรก!",
+                subtitle: "เลือกรถยนต์ที่ตอบโจทย์การเดินทางและการดูแลรักษาในระยะยาว",
+                introIcon: "🚘",
+                introTitle: "ขยายเส้นทางการเดินทางให้คล่องตัวขึ้น!",
+                introStory: "ไม่ว่าจะเป็นการเดินทางไปทำงาน พบลูกค้า ออกไปทำธุระเร่งด่วน หรือขับรถรับลมชมวิวในวันหยุด การมีรถคู่ใจสักคันจะช่วยให้ชีวิตสะดวกและยืดหยุ่นขึ้นมาก แต่รถแต่ละแบบก็มาพร้อมทั้งความประหยัด สมรรถนะ และค่าดูแลรักษาที่แตกต่างกัน คันไหนจะพาคุณไปได้ไกลอย่างสบายใจที่สุด?",
+                introBtnText: "ไปเลือกรถคู่ใจกันเลย ➡️",
+                choices: [
+                    {
+                        id: "car_eco",
+                        icon: "🚗",
+                        customSvg: SVGS.carCheap,
+                        tag: "ประหยัดน้ำมัน คล่องตัว",
+                        name: "ซิตี้คาร์ประหยัดน้ำมัน",
+                        hint: "คล่องตัวในเมือง หาที่จอดง่าย และประหยัดค่าน้ำมัน ตัวเลือกสายคุ้มค่าที่ดูแลกระเป๋าเงินได้ดี",
+                        baseAmount: -420000,
+                        extraEffect: { label: "ติดฟิล์มกรองแสง & ประกันชั้น 1", amount: -45000 },
+                        story: "มุดง่าย จอดง่าย ประหยัดน้ำมันขั้นสุด เงินในกระเป๋ายังอยู่ครบสบายใจ เดินทางทุกวันได้แบบไม่ต้องพะวงค่าน้ำมันพุ่ง!",
+                        isGood: true
+                    },
+                    {
+                        id: "car_ev",
+                        icon: "⚡",
+                        customSvg: SVGS.carMid,
+                        tag: "รักษ์โลก ทันสมัย",
+                        name: "รถยนต์ไฟฟ้า (EV) สุดล้ำ",
+                        hint: "เทคโนโลยีทันสมัย ขับเงียบ ล้ำหน้า และลดค่าพลังงานรายเดือน ต้องวางแผนจุดชาร์จและค่าติดตั้งเพิ่ม",
+                        baseAmount: -780000,
+                        extraEffect: { label: "ติดตั้ง Wall Charger ที่บ้าน", amount: -65000 },
+                        story: "ขับนุ่ม เงียบกริบ ฟีลลิ่งล้ำสมัย แถมประหยัดค่าพลังงานระยะยาว เท่แบบรักษ์โลกสุดๆ ทุกครั้งที่ออกเดินทาง!",
+                        isGood: true
+                    },
+                    {
+                        id: "car_sport",
+                        icon: "🏎️",
+                        customSvg: SVGS.carLux,
+                        tag: "ความเร็ว & ความเท่",
+                        name: "รถสปอร์ตเปิดประทุน",
+                        hint: "ดีไซน์โดดเด่น เร้าใจทุกการขับขี่ และสร้างความประทับใจแรกพบ แต่ค่าตัวและค่าประกันก็จัดเต็มเช่นกัน",
+                        baseAmount: -1350000,
+                        extraEffect: { label: "ชุดแต่ง & ประกันชั้น 1 พรีเมียม", amount: -280000 },
+                        story: "ขับผ่านใครก็เหลียวมอง! สมรรถนะเร้าใจ เปิดประทุนรับลมได้เต็มอารมณ์ และเติมเต็มความฝันสายรถสปอร์ตได้แบบสุดทาง!",
+                        isGood: true
+                    }
+                ]
+            },
+            {
+                stageNum: 4,
+                category: "การลงทุน & การออม",
+                title: "วางแผนต่อยอดเงินออมให้เติบโต!",
+                subtitle: "เลือกเครื่องมือทางการเงินที่สอดคล้องกับเป้าหมายของคุณ",
+                introIcon: "📊",
+                introTitle: "ให้เงินทำงานแทนเราอย่างชาญฉลาด!",
+                introStory: "การทำงานหาเงินเพียงลำพังอาจเหนื่อยเกินไปในระยะยาว เมื่อคุณมีฐานชีวิตเริ่มมั่นคง ถึงเวลาแบ่งเงินส่วนหนึ่งมาต่อยอดให้งอกเงยตามจังหวะที่ใช่ บางเส้นทางให้ผลตอบแทนเติบโตน่าประทับใจ ขณะที่บางเส้นทางเน้นความมั่นคงนอนหลับสบาย คุณจะเลือกปั้นพอร์ตแบบไหน?",
+                introBtnText: "ไปเลือกแผนการลงทุนกันเลย ➡️",
+                choices: [
+                    {
+                        id: "inv_fund",
+                        icon: "📈",
+                        tag: "เติบโตอย่างมั่นคง",
+                        name: "กองทุนรวมดัชนี & พันธบัตร",
+                        hint: "กระจายลงทุนในสินทรัพย์หลากหลายแบบมีผู้เชี่ยวชาญดูแล เหมาะกับคนที่อยากเห็นเงินเติบโตต่อเนื่อง",
+                        baseAmount: 450000,
+                        extraEffect: { label: "ปันผลสะสมเข้าพอร์ต", amount: 90000 },
+                        story: "กระจายความเสี่ยงอย่างมีวินัย ตลาดเติบโตสวยงาม รับกำไรและปันผลเน้นๆ แบบไม่ต้องเฝ้าหน้าจอให้เครียด!",
+                        isGood: true
+                    },
+                    {
+                        id: "inv_gold",
+                        icon: "🪙",
+                        tag: "สินทรัพย์ปลอดภัย",
+                        name: "ซื้อทองคำแท่งเก็บสะสม",
+                        hint: "สินทรัพย์คลาสสิกที่ช่วยรักษามูลค่าในยามเศรษฐกิจผันผวน สะสมง่ายและอุ่นใจในระยะยาว",
+                        baseAmount: 320000,
+                        extraEffect: { label: "มูลค่าทองคำปรับตัวขึ้น", amount: 110000 },
+                        story: "สะสมทองคำแท่งเสริมความมั่นคงให้พอร์ต พอมูลค่าปรับตัวขึ้นก็ช่วยเพิ่มความมั่งคั่งให้เงินเก็บได้อย่างน่าพอใจ!",
+                        isGood: true
+                    },
+                    {
+                        id: "inv_fixed",
+                        icon: "🏦",
+                        tag: "เน้นเงินต้นปลอดภัย",
+                        name: "เงินฝากประจำดอกเบี้ยสูง",
+                        hint: "เน้นความแน่นอนชัดเจน เหมาะกับสายระมัดระวังที่อยากรักษาเงินต้นให้อยู่ครบพร้อมดอกเบี้ยตามกำหนด",
+                        baseAmount: 180000,
+                        extraEffect: { label: "ดอกเบี้ยรับครบกำหนด", amount: 30000 },
+                        story: "เน้นความแน่นอนไม่หวือหวา เงินต้นอยู่ครบพร้อมดอกเบี้ยรับตามแผน เป็นฐานกันชนที่ช่วยให้ใจสงบเสมอ!",
+                        isGood: true
+                    }
+                ]
+            },
+            {
+                stageNum: 5,
+                category: "ไลฟ์สไตล์ & พัฒนาตนเอง",
+                title: "เติมพลังชีวิต & เพิ่มทักษะใหม่",
+                subtitle: "แบ่งเวลาและงบประมาณเพื่อดูแลตัวเองและขยายศักยภาพ",
+                introIcon: "✨",
+                introTitle: "สมดุลระหว่างการเติบโตของตัวเองและการใช้ชีวิต!",
+                introStory: "เดินทางมาถึงกึ่งกลางเส้นทางชีวิต คุณเริ่มเห็นชัดว่าความสำเร็จไม่ได้วัดแค่ตัวเลขในบัญชี แต่รวมถึงพลังใจ สุขภาพ และทักษะใหม่ๆ ที่ช่วยให้คุณก้าวทันโลก ไม่ว่าจะเลือกอัปสกิลเปิดโอกาสใหม่ ออกเดินทางเติมไฟ หรือดูแลร่างกายให้ฟิตปั๋ง ทุกทางเลือกต่างหล่อหลอมตัวตนของคุณ!",
+                introBtnText: "ไปเลือกไลฟ์สไตล์ & ทักษะกันเลย ➡️",
+                choices: [
+                    {
+                        id: "skill_course",
+                        icon: "📚",
+                        tag: "เพิ่มมูลค่าให้ตัวเอง",
+                        name: "คอร์สเรียนบริหารการเงิน & AI",
+                        hint: "ลงทุนกับความรู้และทักษะยุคใหม่เพื่อต่อยอดงานและรายได้ เหนื่อยเรียนนิดเดียวแต่ใช้ได้ยาว",
+                        baseAmount: -90000,
+                        extraEffect: { label: "รายได้เสริมจากโปรเจกต์ใหม่", amount: 260000 },
+                        story: "นำความรู้มาปรับใช้จริงจนสร้างรายได้เสริมจากโปรเจกต์ใหม่ได้ตามเป้า คุ้มค่าทั้งสกิลที่ติดตัวและผลลัพธ์ที่จับต้องได้!",
+                        isGood: true
+                    },
+                    {
+                        id: "love_trip",
+                        icon: "✈️",
+                        tag: "เปิดโลกกว้าง & พักผ่อน",
+                        name: "ทริปพักผ่อนทะเล & ธรรมชาติ",
+                        hint: "ปล่อยวางความเครียดแล้วออกไปสัมผัสวิวสวยๆ เปิดมุมมองใหม่ๆ ให้หัวใจได้รีเฟรชเต็มที่",
+                        baseAmount: -140000,
+                        extraEffect: { label: "รายได้รีวิวคอนเทนต์ท่องเที่ยว", amount: 40000 },
+                        story: "พักผ่อนเติมพลังเต็มที่ แถมยังเก็บภาพบรรยากาศดีๆ มาต่อยอดเป็นรายได้เสริมได้อีก กลับมาลุยงานต่อได้อย่างสดชื่น!",
+                        isGood: true
+                    },
+                    {
+                        id: "skill_health",
+                        icon: "🧘‍♀️",
+                        tag: "สุขภาพต้องมาก่อน",
+                        name: "แพ็กเกจตรวจสุขภาพ & ฟิตเนส",
+                        hint: "วางรากฐานสุขภาพให้แข็งแรงตั้งแต่เนิ่นๆ เพราะร่างกายที่ดีคือต้นทุนสำคัญที่สุดของทุกความฝัน",
+                        baseAmount: -85000,
+                        extraEffect: { label: "ดูแลสุขภาพต่อเนื่องตลอดปี", amount: 0 },
+                        story: "ร่างกายแข็งแรง สดชื่นกระปรี้กระเปร่า รู้เท่าทันสุขภาพตัวเองตั้งแต่เนิ่นๆ พร้อมเดินหน้าตามเป้าหมายชีวิตยาวๆ!",
+                        isGood: true
+                    }
+                ]
+            },
+            {
+                stageNum: 6,
+                category: "เป้าหมายบั้นปลายชีวิต",
+                title: "เลือกเป้าหมายส่งท้ายเส้นทางชีวิตของคุณ",
+                subtitle: "ปิดฉากการวางแผนชีวิตด้วยเป้าหมายที่คุณภูมิใจที่สุด!",
+                introIcon: "🌟",
+                introTitle: "บทสรุปของเส้นทางที่คุณออกแบบเอง!",
+                introStory: "เมื่อผ่านประสบการณ์และการวางแผนมาตลอดเส้นทาง ถึงเวลาเลือกเป้าหมายส่งท้ายที่สะท้อนตัวตนและสิ่งที่คุณอยากส่งต่อให้ชีวิตและผู้คนรอบข้างอย่างน่าภาคภูมิใจ!",
+                introBtnText: "ไปเลือกเป้าหมายบั้นปลายกันเลย ➡️",
+                choices: [
+                    {
+                        id: "s6_foundation",
+                        icon: "🌱",
+                        tag: "แบ่งปันคืนสู่สังคม",
+                        name: "ตั้งกองทุนทุนการศึกษาให้น้องๆ",
+                        hint: "ส่งต่อโอกาสทางการศึกษาให้คนรุ่นหลัง สร้างความหมายให้สิ่งที่คุณลงแรงมาตลอดเส้นทาง",
+                        baseAmount: -200000,
+                        extraEffect: { label: "เงินสมทบจากผู้ร่วมสนับสนุน", amount: 50000 },
+                        story: "ส่งต่อโอกาสดีๆ ให้คนรุ่นหลัง ความภาคภูมิใจอบอวลไปทั่วหัวใจ และยังมีผู้ร่วมสมทบแรงใจให้อีกด้วย!",
+                        isGood: true
+                    },
+                    {
+                        id: "s6_freedom",
+                        icon: "🏖️",
+                        tag: "อิสรภาพทางการเงิน",
+                        name: "วางแผนเกษียณสุข & ท่องเที่ยวชิลๆ",
+                        hint: "ใช้ชีวิตในจังหวะของตัวเองโดยไม่ต้องกังวลเรื่องรายวัน เกี่ยวผลลัพธ์จากการวางแผนที่ผ่านมา",
+                        baseAmount: -150000,
+                        extraEffect: { label: "เงินปันผลพอร์ตการลงทุนเข้าบัญชี", amount: 220000 },
+                        story: "มีเงินสำรองพร้อมใช้ มีเวลาเป็นของตัวเอง และรับปันผลเข้าบัญชีอย่างสบายใจในแบบที่คุณเลือกเอง!",
+                        isGood: true
+                    },
+                    {
+                        id: "s6_studio",
+                        icon: "🎨",
+                        tag: "สร้างสรรค์งานศิลปะ",
+                        name: "เปิดสตูดิโอสอนศิลปะ & เวิร์กชอป",
+                        hint: "เนรมิตพื้นที่แห่งแรงบันดาลใจให้ผู้คนได้มาสร้างสรรค์และเรียนรู้ร่วมกัน สนุกทั้งงานและผู้คน",
+                        baseAmount: -110000,
+                        extraEffect: { label: "รายได้ค่าลงทะเบียนเวิร์กชอป", amount: 200000 },
+                        story: "ได้ทำสิ่งที่รักพร้อมแบ่งปันความคิดสร้างสรรค์ให้ผู้คนมากมาย แถมยังสร้างรายได้จากเวิร์กชอปได้อย่างงดงาม!",
+                        isGood: true
+                    }
+                ]
+            },
+            {
+                stageNum: 7,
+                category: "ความสัมพันธ์ & ครอบครัว",
+                title: "วางแผนชีวิตคู่และครอบครัว!",
+                subtitle: "เลือกแนวทางการใช้ชีวิตคู่และการดูแลคนรอบข้าง",
+                introIcon: "💞",
+                introTitle: "แบ่งปันเส้นทางชีวิตกับคนสำคัญ!",
+                introStory: "เมื่อชีวิตเริ่มมั่นคง คุณได้พบความสัมพันธ์ที่เติมเต็มหัวใจและพร้อมวางแผนอนาคตร่วมกันอย่างรอบคอบ ไม่ว่าจะเป็นการเริ่มต้นชีวิตคู่ที่อบอุ่น การมีสัตว์เลี้ยงคู่ใจคอยคลายเหงา หรือการจัดงานเฉลิมฉลองครั้งใหญ่ ทุกทางเลือกต่างมีความหมายและผลต่อกระเป๋าเงินของคุณ เลือกแนวทางที่ตรงกับใจคุณที่สุด!",
+                introBtnText: "ไปเลือกแผนครอบครัวกันเลย ➡️",
+                choices: [
+                    {
+                        id: "rel_wedding_intimate",
+                        icon: "💍",
+                        tag: "อบอุ่น เรียบง่าย",
+                        name: "จัดงานแต่งงานอบอุ่นแบบส่วนตัว",
+                        hint: "เน้นความใกล้ชิดกับคนสำคัญและเก็บงบไว้สร้างชีวิตคู่ต่อ เรียบง่ายแต่เปี่ยมความหมาย",
+                        baseAmount: -250000,
+                        extraEffect: { label: "ของขวัญรับขวัญจากญาติมิตร", amount: 30000 },
+                        story: "บรรยากาศอบอุ่นเป็นกันเอง รายล้อมด้วยคนที่รักจริง เงินเก็บยังเหลือใช้ต่อสบายๆ และเริ่มต้นชีวิตคู่ได้อย่างมั่นใจ!",
+                        isGood: true
+                    },
+                    {
+                        id: "rel_pet_family",
+                        icon: "🐾",
+                        tag: "ทาสสัตว์เลี้ยงตัวจริง",
+                        name: "รับเลี้ยงน้องหมา & น้องแมวคู่ใจ",
+                        hint: "เติมรอยยิ้มและเสียงหัวเราะให้บ้านทุกวัน แลกกับการดูแลเอาใจใส่และความรับผิดชอบระยะยาว",
+                        baseAmount: -95000,
+                        extraEffect: { label: "ค่าอาหาร & ของเล่นสัตว์เลี้ยง", amount: 0 },
+                        story: "กลับบ้านมาเจอเจ้าตัวเล็กคอยต้อนรับทุกวัน มีเพื่อนคู่ใจอยู่เคียงข้างตลอดเวลา เติมเต็มความอบอุ่นให้บ้านหลังนี้!",
+                        isGood: true
+                    },
+                    {
+                        id: "rel_grand_party",
+                        icon: "🥂",
+                        tag: "เฉลิมฉลองยิ่งใหญ่",
+                        name: "จัดงานเลี้ยงฉลองใหญ่สุดอลังการ",
+                        hint: "เนรมิตค่ำคืนสุดพิเศษให้ยิ่งใหญ่น่าจดจำ จัดเต็มทุกดีเทลแต่ต้องใช้งบประมาณสูงตามไปด้วย",
+                        baseAmount: -600000,
+                        extraEffect: { label: "ค่าใช้จ่ายเพิ่มเติมวันงาน", amount: -120000 },
+                        story: "งานเลี้ยงจัดเต็มสมใจอยาก ผู้คนประทับใจไม่รู้ลืม แม้ใช้งบเยอะแต่ก็เป็นความทรงจำที่ตั้งใจเลือกเอง!",
+                        isGood: true
+                    }
+                ]
+            },
+            {
+                stageNum: 8,
+                category: "ธุรกิจ & โอกาสใหม่",
+                title: "ลองปั้นธุรกิจหรือโปรเจกต์สร้างรายได้!",
+                subtitle: "เลือกแนวทางสร้างรายได้เสริมที่เหมาะกับสไตล์การทำงานของคุณ",
+                introIcon: "🏪",
+                introTitle: "ต่อยอดไอเดียสู่ธุรกิจสร้างรายได้!",
+                introStory: "จังหวะชีวิตเปิดประตูบานใหม่ให้คุณได้ลองสวมบทบาทผู้ประกอบการ! ไม่ว่าจะเป็นการปั้นแบรนด์สินค้าออนไลน์ที่เข้าถึงลูกค้าได้ไว การต่อยอดแฟรนไชส์ที่มีระบบพร้อมลุย หรือการจับมือร่วมหุ้นทำโปรเจกต์กับเพื่อนสนิท โอกาสตรงหน้านี้จะช่วยปั้นรายได้เสริมให้ปังแค่ไหน อยู่ที่การตัดสินใจของคุณ!",
+                introBtnText: "ไปเลือกแผนธุรกิจกันเลย ➡️",
+                choices: [
+                    {
+                        id: "biz_online_brand",
+                        icon: "🛍️",
+                        tag: "คล่องตัว ขยายไว",
+                        name: "เปิดแบรนด์สินค้าออนไลน์เฉพาะกลุ่ม",
+                        hint: "จับจุดแข็งและกลุ่มลูกค้าเฉพาะทางแบบยืดหยุ่น ปรับตัวไวและขยายฐานลูกค้าได้ต่อเนื่อง",
+                        baseAmount: 260000,
+                        extraEffect: { label: "ยอดขายซ้ำจากลูกค้าประจำ", amount: 120000 },
+                        story: "สินค้าตรงใจกลุ่มเป้าหมาย ยอดขายเติบโตต่อเนื่อง แถมมีลูกค้าประจำกลับมาซื้อซ้ำ บริหารจัดการได้ยืดหยุ่นสุดๆ!",
+                        isGood: true
+                    },
+                    {
+                        id: "biz_franchise",
+                        icon: "☕",
+                        tag: "ระบบพร้อมลุย",
+                        name: "ซื้อแฟรนไชส์เครื่องดื่มทำเลดี",
+                        hint: "เดินตามสูตรและระบบที่พิสูจน์มาแล้วในทำเลศักยภาพ ลดเวลาลองผิดลองถูกและเริ่มขายได้เร็ว",
+                        baseAmount: 180000,
+                        extraEffect: { label: "กำไรสะสมช่วงเปิดร้าน", amount: 90000 },
+                        story: "ระบบชัดเจน ลูกค้าแวะเวียนไม่ขาดสาย ธุรกิจเดินหน้าได้ราบรื่นและสร้างกระแสเงินสดให้พอร์ต!",
+                        isGood: true
+                    },
+                    {
+                        id: "biz_partner",
+                        icon: "🤝",
+                        tag: "ร่วมหุ้นสร้างสรรค์",
+                        name: "ร่วมลงทุนทำโปรเจกต์เวิร์กชอปกับเพื่อน",
+                        hint: "ผสานไอเดียและแรงกายแรงใจกับคนรู้ใจ แชร์ความสนุกและแบ่งปันผลลัพธ์ไปด้วยกัน",
+                        baseAmount: 140000,
+                        extraEffect: { label: "รายได้รอบกิจกรรมพิเศษ", amount: 80000 },
+                        story: "ลุยด้วยกันสนุกมาก ช่วยกันแก้ปัญหาและต่อยอดไอเดียจนโปรเจกต์เติบโตไปได้สวย!",
+                        isGood: true
+                    }
+                ]
+            },
+            {
+                stageNum: 9,
+                category: "การป้องกันความเสี่ยง",
+                title: "เสริมเกราะป้องกันให้ชีวิตและทรัพย์สิน!",
+                subtitle: "เลือกวิธีดูแลความเสี่ยงเพื่อรับมือกับเรื่องไม่คาดฝันอย่างมั่นใจ",
+                introIcon: "🛡️",
+                introTitle: "เตรียมเกราะป้องกันก่อนก้าวสู่บั้นปลาย!",
+                introStory: "ยิ่งฐานะและทรัพย์สินของเรามีค่ามากขึ้น การเตรียมเกราะป้องกันความเสี่ยงก็ยิ่งสำคัญ ก่อนจะเดินเข้าสู่บทส่งท้ายของชีวิต คุณมีโอกาสเลือกเสริมเกราะให้ทั้งสุขภาพ เงินสำรองฉุกเฉิน หรือทรัพย์สินชิ้นสำคัญ เพื่อรับมือกับโลกที่คาดเดาไม่ได้อย่างมั่นใจ!",
+                introBtnText: "ไปเลือกเกราะป้องกันกันเลย ➡️",
+                choices: [
+                    {
+                        id: "shield_health_all",
+                        icon: "🩺",
+                        tag: "คุ้มครองครบถ้วน",
+                        name: "ทำประกันสุขภาพเหมาจ่าย & อุบัติเหตุ",
+                        hint: "ลดความกังวลเรื่องค่ารักษาพยาบาลก้อนโตในวันที่ไม่คาดคิด ดูแลทั้งสุขภาพและเงินเก็บไปพร้อมกัน",
+                        baseAmount: -110000,
+                        extraEffect: { label: "ส่วนลดแพ็กเกจดูแลสุขภาพรายปี", amount: 25000 },
+                        story: "มีเกราะคุ้มครองสุขภาพครบครัน อุ่นใจทุกครั้งที่ออกเดินทางหรือทำงานหนัก ไม่ต้องกังวลเรื่องค่ารักษาฉุกเฉิน!",
+                        isGood: true
+                    },
+                    {
+                        id: "shield_emergency_fund",
+                        icon: "🐷",
+                        tag: "เงินสำรองฉุกเฉิน",
+                        name: "จัดสรรเงินสำรองฉุกเฉินแยกบัญชี",
+                        hint: "กันเงินสำรองแยกให้เห็นชัดว่าพร้อมใช้ยามฉุกเฉิน เพิ่มสภาพคล่องและความมั่นใจให้ทุกการตัดสินใจ",
+                        baseAmount: 60000,
+                        extraEffect: { label: "ดอกเบี้ยเงินฝากออมทรัพย์พิเศษ", amount: 20000 },
+                        story: "มีเงินกันชนพร้อมรับมือทุกเหตุการณ์ไม่คาดฝัน ช่วยให้การวางแผนชีวิตเดินหน้าต่อได้อย่างมั่นคง!",
+                        isGood: true
+                    },
+                    {
+                        id: "shield_home_car",
+                        icon: "🏠",
+                        tag: "คุ้มครองทรัพย์สิน",
+                        name: "ต่อประกันอัคคีภัยบ้าน & ประกันรถชั้น 1",
+                        hint: "ปกป้องบ้านและรถที่คุณสร้างมาด้วยน้ำพักน้ำแรง ลดแรงกระแทกหากเกิดเหตุไม่คาดฝันกับทรัพย์สิน",
+                        baseAmount: -80000,
+                        extraEffect: { label: "บริการช่วยเหลือฉุกเฉินบนท้องถนน", amount: 15000 },
+                        story: "บ้านและรถคู่ใจได้รับการดูแลอย่างรอบคอบ พร้อมบริการช่วยเหลือฉุกเฉินตลอดเวลา สบายใจได้ทุกเส้นทาง!",
+                        isGood: true
+                    }
+                ]
+            },
+            {
+                stageNum: 10,
+                category: "เป้าหมายบั้นปลายชีวิต",
+                title: "เลือกเป้าหมายส่งท้ายเส้นทางชีวิตของคุณ",
+                subtitle: "ปิดฉากการวางแผนชีวิตด้วยเป้าหมายที่คุณภูมิใจที่สุด!",
+                introIcon: "🌟",
+                introTitle: "บทที่ 10 : บทสรุปของเส้นทางที่คุณออกแบบเอง!",
+                introStory: "เดินทางมาถึงบทสุดท้ายของชีวิตที่คุณวางแผนมาด้วยตัวเอง ตั้งแต่ก้าวแรกที่เลือกอาชีพ สร้างบ้าน ดูแลรถ ลงทุน พัฒนาตัวเอง ไปจนถึงการสร้างครอบครัว ธุรกิจ และเกราะป้องกัน วันนี้ถึงเวลาเลือกเป้าหมายส่งท้ายที่จะจารึกว่าชีวิตที่คุณเลือกเองนั้นงดงามและน่าภาคภูมิใจแค่ไหน!",
+                introBtnText: "ไปเลือกเป้าหมายบั้นปลายกันเลย ➡️",
+                choices: [
+                    {
+                        id: "s10_foundation",
+                        icon: "🌱",
+                        tag: "แบ่งปันคืนสู่สังคม",
+                        name: "ตั้งกองทุนทุนการศึกษาให้น้องๆ",
+                        hint: "เปลี่ยนความสำเร็จของคุณให้เป็นบันไดแห่งโอกาสของคนรุ่นถัดไป ปิดฉากอย่างทรงคุณค่า",
+                        baseAmount: -200000,
+                        extraEffect: { label: "เงินสมทบจากผู้ร่วมสนับสนุน", amount: 50000 },
+                        story: "ส่งต่อโอกาสดีๆ ให้คนรุ่นหลัง ความภาคภูมิใจอบอวลไปทั่วหัวใจ และยังมีผู้ร่วมสมทบแรงใจให้อีกด้วย!",
+                        isGood: true
+                    },
+                    {
+                        id: "s10_freedom",
+                        icon: "🏖️",
+                        tag: "อิสรภาพทางการเงิน",
+                        name: "วางแผนเกษียณสุข & ท่องเที่ยวชิลๆ",
+                        hint: "ใช้ชีวิตอิสระในแบบที่อยากเป็นโดยไม่ต้องรีบร้อน เก็บเกี่ยวผลลัพธ์จากการวางแผนอย่างสุขใจ",
+                        baseAmount: -150000,
+                        extraEffect: { label: "เงินปันผลพอร์ตการลงทุนเข้าบัญชี", amount: 220000 },
+                        story: "มีเงินสำรองพร้อมใช้ มีเวลาเป็นของตัวเอง และรับปันผลเข้าบัญชีอย่างสบายใจในแบบที่คุณเลือกเอง!",
+                        isGood: true
+                    },
+                    {
+                        id: "s10_studio",
+                        icon: "🎨",
+                        tag: "สร้างสรรค์งานศิลปะ",
+                        name: "เปิดสตูดิโอสอนศิลปะ & เวิร์กชอป",
+                        hint: "เปิดพื้นที่แห่งแรงบันดาลใจที่รวมงานศิลปะ ผู้คน และความคิดสร้างสรรค์เข้าไว้ด้วยกันอย่างมีชีวิตชีวา",
+                        baseAmount: -110000,
+                        extraEffect: { label: "รายได้ค่าลงทะเบียนเวิร์กชอป", amount: 200000 },
+                        story: "ได้ทำสิ่งที่รักพร้อมแบ่งปันความคิดสร้างสรรค์ให้ผู้คนมากมาย แถมยังสร้างรายได้จากเวิร์กชอปได้อย่างงดงาม!",
+                        isGood: true
+                    }
+                ]
+            }
+        ];
+
+        // ==================== RANDOM CRISIS EVENTS POOL ====================
+        const CRISIS_POOL = [
+            {
+                id: "crisis_flood",
+                icon: "🌊",
+                title: "ด่วน! พายุถล่ม น้ำท่วมใหญ่ฉับพลัน!",
+                desc: "พายุฝนตกหนักต่อเนื่องจนน้ำทะลักเข้าพื้นที่อยู่อาศัยและเส้นทางหลักกะทันหัน ต้องรีบตัดสินใจจัดการความเสียหายและหาทางไปต่อให้ไวที่สุด!",
+                options: [
+                    {
+                        label: "เรียกทีมกู้ภัย & ซ่อมแซมเร่งด่วน (-180,000 ฿)",
+                        amount: -180000,
+                        note: "แก้ปัญหาได้ไว ไม่เสียงานสำคัญ!"
+                    },
+                    {
+                        label: "ย้ายของขึ้นที่สูง & รอระดับน้ำลดเอง (-40,000 ฿)",
+                        amount: -40000,
+                        note: "ประหยัดเงินได้เยอะ แต่ต้องอดทนรอหน่อยนะ"
+                    }
+                ]
+            },
+            {
+                id: "crisis_health",
+                icon: "🤒",
+                title: "ร่างกายส่งสัญญาณเตือนกลางช่วงเร่งงาน!",
+                desc: "ทำงานหนักต่อเนื่องจนเกิดอาการป่วยกะทันหัน ต้องรีบเลือกว่าจะรักษาตัวให้หายขาดหรือฝืนลุยงานต่อท่ามกลางตารางที่รัดตัว",
+                options: [
+                    {
+                        label: "เข้าโรงพยาบาลเอกชน ตรวจครบจบไว (-95,000 ฿)",
+                        amount: -95000,
+                        note: "ฟื้นตัวเร็ว พร้อมกลับมาลุยงานต่อ!"
+                    },
+                    {
+                        label: "พบแพทย์คลินิก & พักผ่อนตามอาการ (-25,000 ฿)",
+                        amount: -25000,
+                        note: "ดูแลงบได้ดี ค่อยๆ ฟื้นฟูร่างกาย"
+                    }
+                ]
+            },
+            {
+                id: "crisis_tech",
+                icon: "💻",
+                title: "อุปกรณ์ทำงานพังกลางโปรเจกต์สำคัญ!",
+                desc: "คอมพิวเตอร์และอุปกรณ์หลักเกิดขัดข้องกะทันหันก่อนกำหนดส่งมอบงานสำคัญให้ลูกค้าเพียงไม่กี่ชั่วโมง ไฟล์งานและเดดไลน์กำลังแขวนอยู่บนเส้นด้าย คุณจะรับมือกับวิกฤตนี้ยังไง?",
+                options: [
+                    {
+                        label: "ซื้อเครื่องสำรองด่วน & กู้ข้อมูลทันที (-120,000 ฿)",
+                        amount: -120000,
+                        note: "ส่งงานทันเวลา ลูกค้าประทับใจสุดๆ!"
+                    },
+                    {
+                        label: "ยืมอุปกรณ์ชั่วคราว & ส่งซ่อมตามคิว (-35,000 ฿)",
+                        amount: -35000,
+                        note: "ประหยัดงบได้เยี่ยม แต่ทำงานลำบากขึ้นนิดหน่อย"
+                    }
+                ]
+            }
+        ];
+
+        // ==================== LOTTERY CONFIG ====================
+        const LOTTERY_TICKET_COST = 50000;
+        const LOTTERY_PRIZE = 1000000;
+        const LOTTERY_NUMBERS = ["24", "59", "88", "73"];
+
+        // ==================== GAME STATE ====================
+        const GAME_DURATION_SECONDS = 10 * 60; // 10 minutes
+        let timerInterval = null;
+
+        let state = {
+            currentStageIndex: 0,
+            money: 0,
+            totalIncome: 0,
+            totalExpense: 0,
+            careerName: "กำลังเลือกอาชีพ",
+            careerIcon: "🎯",
+            history: [],
+            scheduledCrises: {},
+            lotteryStageIndex: -1,
+            lotteryTriggered: false,
+            selectedLotteryNumber: null,
+            pendingLotteryTicket: null,
+            pendingSalaryReveal: null,
+            pendingNextAction: null,
+            pendingChoiceSelection: null,
+            timeRemaining: GAME_DURATION_SECONDS,
+            gameEnded: false
+        };
+
+        // ==================== TIMER FUNCTIONS ====================
+        function formatTime(sec) {
+            const safeSec = Math.max(0, sec);
+            const m = Math.floor(safeSec / 60);
+            const s = safeSec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            stopTimer();
+            state.timeRemaining = GAME_DURATION_SECONDS;
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                if (state.gameEnded) {
+                    stopTimer();
+                    return;
+                }
+                state.timeRemaining -= 1;
+                updateTimerDisplay();
+
+                if (state.timeRemaining <= 0) {
+                    stopTimer();
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const el = document.getElementById('hud-timer');
+            const box = document.getElementById('hud-timer-box');
+            if (!el || !box) return;
+
+            el.textContent = formatTime(state.timeRemaining);
+
+            if (state.timeRemaining <= 60) {
+                box.className = "bg-rose-100 border border-rose-400 text-rose-800 px-3 py-1.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm animate-pulse";
+            } else if (state.timeRemaining <= 180) {
+                box.className = "bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm";
+            } else {
+                box.className = "bg-blue-100 border border-blue-300 text-blue-900 px-3 py-1.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm";
+            }
+        }
+
+        function handleTimeUp() {
+            if (state.gameEnded) return;
+            playSound('alarm');
+            ['confirm-choice-modal', 'reveal-modal', 'crisis-modal', 'lottery-modal', 'lottery-result-modal', 'history-modal'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            showSummaryScreen(true);
+        }
+
+        // ==================== NAVIGATION & SCREEN FLOW ====================
+        function openRulesScreen() {
+            initAudio();
+            playSound('click');
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('rules-screen').classList.remove('hidden');
+        }
+
+        function backToStartScreen() {
+            playSound('click');
+            document.getElementById('rules-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function startGame() {
+            initAudio();
+            playSound('good');
+
+            // Pick 2 distinct stages from index 1..8 (Chapters 2..9) for random crisis events
+            const candidateStages = [1, 2, 3, 4, 5, 6, 7, 8];
+            for (let i = candidateStages.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [candidateStages[i], candidateStages[j]] = [candidateStages[j], candidateStages[i]];
+            }
+            const crisisStages = candidateStages.slice(0, 2);
+
+            // Pick 1 lottery stage from index 1..8 not colliding with crisis if possible
+            const lottoCandidates = [1, 2, 3, 4, 5, 6, 7, 8].filter(idx => !crisisStages.includes(idx));
+            const lotteryStage = lottoCandidates.length > 0
+                ? lottoCandidates[Math.floor(Math.random() * lottoCandidates.length)]
+                : 3;
+
+            const shuffledCrises = [...CRISIS_POOL].sort(() => Math.random() - 0.5);
+            const scheduledCrises = {};
+            scheduledCrises[crisisStages[0]] = shuffledCrises[0];
+            scheduledCrises[crisisStages[1]] = shuffledCrises[1];
+
+            state = {
+                currentStageIndex: 0,
+                money: 0,
+                totalIncome: 0,
+                totalExpense: 0,
+                careerName: "กำลังเลือกอาชีพ",
+                careerIcon: "🎯",
+                history: [],
+                scheduledCrises,
+                lotteryStageIndex: lotteryStage,
+                lotteryTriggered: false,
+                selectedLotteryNumber: null,
+                pendingLotteryTicket: null,
+                pendingSalaryReveal: null,
+                pendingNextAction: null,
+                pendingChoiceSelection: null,
+                timeRemaining: GAME_DURATION_SECONDS,
+                gameEnded: false
+            };
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('rules-screen').classList.add('hidden');
+            document.getElementById('summary-screen').classList.add('hidden');
+            document.getElementById('stage-screen').classList.remove('hidden');
+            document.getElementById('top-hud').classList.remove('hidden');
+
+            startTimer();
+            updateHUD();
+            renderStage(0);
+        }
+
+        function resetGame() {
+            playSound('click');
+            stopTimer();
+            state.gameEnded = true;
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('summary-screen').classList.add('hidden');
+            document.getElementById('top-hud').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        // ==================== FORMAT HELPERS ====================
+        function formatMoney(num) {
+            const absVal = Math.abs(Math.round(num)).toLocaleString('th-TH');
+            if (num > 0) return `+${absVal} ฿`;
+            if (num < 0) return `-${absVal} ฿`;
+            return `0 ฿`;
+        }
+
+        function formatPlainMoney(num) {
+            return `${Math.round(num).toLocaleString('th-TH')} ฿`;
+        }
+
+        // ==================== HUD & LEDGER UPDATES ====================
+        function updateHUD() {
+            const stageNum = Math.min(state.currentStageIndex + 1, STAGES.length);
+            document.getElementById('hud-stage-badge').textContent = `บท ${stageNum}/${STAGES.length}`;
+            document.getElementById('hud-career-icon').textContent = state.careerIcon;
+            document.getElementById('hud-career-name').textContent = state.careerName;
+
+            const moneyEl = document.getElementById('hud-money');
+            const moneyBox = document.getElementById('hud-money-box');
+            moneyEl.textContent = formatPlainMoney(state.money);
+            moneyEl.className = state.money >= 0
+                ? "text-sm sm:text-base font-bold text-emerald-700 leading-tight transition-colors"
+                : "text-sm sm:text-base font-bold text-rose-600 leading-tight transition-colors";
+            if (moneyBox) {
+                moneyBox.className = state.money >= 0
+                    ? "relative bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm transition-colors"
+                    : "relative bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm transition-colors";
+            }
+        }
+
+        // Slot reel animation when balance decreases; pulse effect when balance increases
+        function runHudSlotDecrease(balanceBefore, balanceAfter, deltaAmount) {
+            const moneyEl = document.getElementById('hud-money');
+            const moneyBox = document.getElementById('hud-money-box');
+            if (!moneyEl || !moneyBox) return;
+
+            clearInterval(moneyEl._slotInterval);
+            moneyEl.classList.add('animate-slot-reel', 'text-rose-600');
+            moneyBox.classList.add('border-rose-400', 'bg-rose-50');
+
+            const minVal = Math.min(balanceBefore, balanceAfter);
+            const span = Math.max(50000, Math.abs(balanceBefore - balanceAfter));
+            let ticks = 0;
+            const maxTicks = 10;
+
+            moneyEl._slotInterval = setInterval(() => {
+                ticks += 1;
+                const stepUnit = 10000;
+                const randOffset = Math.floor(Math.random() * Math.max(1, Math.floor(span / stepUnit))) * stepUnit;
+                moneyEl.textContent = formatPlainMoney(minVal + randOffset);
+
+                if (ticks >= maxTicks) {
+                    clearInterval(moneyEl._slotInterval);
+                    moneyEl.classList.remove('animate-slot-reel');
+                    moneyEl.textContent = formatPlainMoney(balanceAfter);
+                    updateHUD();
+                }
+            }, 60);
+        }
+
+        function triggerMoneyChangeEffect(deltaAmount, balanceBefore = null, balanceAfter = null) {
+            if (!deltaAmount || deltaAmount === 0) return;
+            const isGain = deltaAmount > 0;
+            const moneyBox = document.getElementById('hud-money-box');
+            const fxBadge = document.getElementById('hud-money-fx');
+
+            if (isGain) {
+                if (moneyBox) {
+                    moneyBox.classList.remove('animate-money-gain');
+                    void moneyBox.offsetWidth;
+                    moneyBox.classList.add('animate-money-gain');
+                }
+            } else if (balanceBefore !== null && balanceAfter !== null) {
+                runHudSlotDecrease(balanceBefore, balanceAfter, deltaAmount);
+            }
+
+            if (fxBadge) {
+                fxBadge.classList.remove('hidden', 'animate-money-up', 'animate-money-down', 'bg-emerald-500', 'bg-rose-500', 'text-white');
+                void fxBadge.offsetWidth;
+                fxBadge.textContent = isGain
+                    ? `📈 ${formatMoney(deltaAmount)}`
+                    : `🎰 ${formatMoney(deltaAmount)}`;
+                fxBadge.classList.add(
+                    isGain ? 'bg-emerald-500' : 'bg-rose-500',
+                    'text-white',
+                    isGain ? 'animate-money-up' : 'animate-money-down'
+                );
+
+                clearTimeout(fxBadge._hideTimeout);
+                fxBadge._hideTimeout = setTimeout(() => {
+                    fxBadge.classList.add('hidden');
+                }, 1500);
+            }
+        }
+
+        function recordTransaction(stageLabel, title, amount) {
+            const roundedAmount = Math.round(amount);
+            const balanceBefore = state.money;
+            state.money += roundedAmount;
+            const balanceAfter = state.money;
+
+            if (roundedAmount > 0) {
+                state.totalIncome += roundedAmount;
+            } else if (roundedAmount < 0) {
+                state.totalExpense += Math.abs(roundedAmount);
+            }
+
+            const entry = {
+                stageLabel,
+                title,
+                amount: roundedAmount,
+                balanceBefore,
+                balanceAfter
+            };
+            state.history.push(entry);
+
+            updateHUD();
+            triggerMoneyChangeEffect(roundedAmount, balanceBefore, balanceAfter);
+            renderHistoryList();
+            return entry;
+        }
+
+        function renderHistoryList() {
+            const listEl = document.getElementById('history-list');
+            const totalEl = document.getElementById('history-total-balance');
+
+            totalEl.textContent = formatPlainMoney(state.money);
+            totalEl.className = state.money >= 0 ? "text-emerald-600 text-lg font-bold" : "text-rose-600 text-lg font-bold";
+
+            if (state.history.length === 0) {
+                listEl.innerHTML = `<p class="text-center text-gray-400 py-8 text-sm">ยังไม่มีรายการเดินบัญชี</p>`;
+                return;
+            }
+
+            listEl.innerHTML = state.history.map((item, idx) => {
+                const isPos = item.amount >= 0;
+                const isDecreased = item.balanceAfter < item.balanceBefore;
+                const badgeColor = isPos ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-rose-50 text-rose-700 border-rose-200";
+                const amtColor = isPos ? "text-emerald-600" : "text-rose-600";
+                const flowText = isDecreased
+                    ? `ลดลงจาก ${formatPlainMoney(item.balanceBefore)} เหลือ ${formatPlainMoney(item.balanceAfter)}`
+                    : `คงเหลือ ${formatPlainMoney(item.balanceAfter)}`;
+
+                return `
+                    <div class="border rounded-2xl p-3 flex items-center justify-between gap-2 ${badgeColor}">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-semibold opacity-75">${idx + 1}. ${item.stageLabel}</div>
+                            <div class="font-bold text-sm truncate">${item.title}</div>
+                            <div class="text-[11px] font-semibold ${isDecreased ? 'text-rose-700' : 'opacity-80'}">${flowText}</div>
+                        </div>
+                        <div class="font-extrabold text-sm sm:text-base whitespace-nowrap ${amtColor}">
+                            ${formatMoney(item.amount)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleHistoryModal(show) {
+            playSound('click');
+            const modal = document.getElementById('history-modal');
+            if (show) {
+                renderHistoryList();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // ==================== STAGE RENDERING & CHOICE HANDLING ====================
+        function renderStage(stageIdx) {
+            const stage = STAGES[stageIdx];
+            if (!stage) {
+                showSummaryScreen(false);
+                return;
+            }
+
+            state.currentStageIndex = stageIdx;
+            updateHUD();
+
+            document.getElementById('stage-number-pill').textContent = `บทที่ ${stage.stageNum} จาก ${STAGES.length}`;
+            document.getElementById('stage-category-pill').textContent = stage.category;
+            document.getElementById('stage-title').textContent = stage.title;
+            document.getElementById('stage-subtitle').textContent = stage.subtitle;
+
+            const grid = document.getElementById('choices-grid');
+            grid.innerHTML = '';
+
+            stage.choices.forEach((choice, cIdx) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = "choice-card bg-white/95 hover:bg-sky-50/60 rounded-3xl p-5 sm:p-6 text-left shadow-md flex flex-col justify-between cursor-pointer animate-pop-in";
+                card.style.animationDelay = `${cIdx * 70}ms`;
+
+                const visualBlock = choice.customSvg
+                    ? `<div class="mb-3">${choice.customSvg}</div>`
+                    : `<div class="text-4xl sm:text-5xl mb-3">${choice.icon}</div>`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] sm:text-xs font-bold bg-sky-100 text-sky-700 px-3 py-1 rounded-full">${choice.tag}</span>
+                            <span class="text-xs font-semibold text-sky-500">บทที่ ${stage.stageNum}</span>
+                        </div>
+                        ${visualBlock}
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-1.5">${choice.name}</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">${choice.hint}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-bold text-sky-600">
+                        <span>เลือกเส้นทางนี้</span>
+                        <span>ยืนยันผลลัพธ์ ➡️</span>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => handleChoiceSelected(stage, choice));
+                grid.appendChild(card);
+            });
+        }
+
+        function handleChoiceSelected(stage, choice) {
+            if (state.gameEnded) return;
+            initAudio();
+            playSound('click');
+
+            state.pendingChoiceSelection = { stage, choice };
+
+            const visualEl = document.getElementById('confirm-choice-visual');
+            visualEl.innerHTML = choice.customSvg
+                ? choice.customSvg
+                : `<span class="text-6xl">${choice.icon}</span>`;
+
+            document.getElementById('confirm-choice-title').textContent = choice.name;
+            document.getElementById('confirm-choice-hint').textContent = choice.hint;
+            document.getElementById('confirm-choice-modal').classList.remove('hidden');
+        }
+
+        function cancelChoiceConfirmation() {
+            playSound('click');
+            state.pendingChoiceSelection = null;
+            document.getElementById('confirm-choice-modal').classList.add('hidden');
+        }
+
+        function confirmPendingChoice() {
+            if (state.gameEnded || !state.pendingChoiceSelection) return;
+            const { stage, choice } = state.pendingChoiceSelection;
+            state.pendingChoiceSelection = null;
+            document.getElementById('confirm-choice-modal').classList.add('hidden');
+
+            executeConfirmedChoice(stage, choice);
+        }
+
+        function executeConfirmedChoice(stage, choice) {
+            if (stage.stageNum === 1 && choice.randomCapitalRange) {
+                startSalarySlotRoll(stage, choice);
+                return;
+            }
+
+            let primaryAmount = choice.baseAmount;
+            let breakdownHtml = "";
+
+            const baseColor = primaryAmount >= 0 ? "text-emerald-600" : "text-rose-500";
+            breakdownHtml += `<div class="flex justify-between"><span>งบประมาณรายการหลัก:</span><span class="font-semibold ${baseColor}">${formatMoney(primaryAmount)}</span></div>`;
+
+            let extraAmount = 0;
+            if (choice.extraEffect) {
+                extraAmount = choice.extraEffect.amount;
+                const extraColor = extraAmount >= 0 ? "text-emerald-600 font-semibold" : "text-rose-600 font-semibold";
+                breakdownHtml += `<div class="flex justify-between ${extraColor}"><span>${choice.extraEffect.label}:</span><span>${formatMoney(extraAmount)}</span></div>`;
+            }
+
+            const netAmount = primaryAmount + extraAmount;
+
+            const tx = recordTransaction(
+                `บท ${stage.stageNum}/${STAGES.length} • ${stage.category}`,
+                choice.name,
+                netAmount
+            );
+
+            openRevealModalForChoice(choice, breakdownHtml, netAmount, tx);
+        }
+
+        function startSalarySlotRoll(stage, choice) {
+            const [minCap, maxCap] = choice.randomCapitalRange;
+            const step = 50000;
+            const stepsCount = Math.floor((maxCap - minCap) / step);
+            const finalAmount = minCap + Math.floor(Math.random() * (stepsCount + 1)) * step;
+
+            state.careerName = choice.careerLabel;
+            state.careerIcon = choice.careerIcon;
+
+            const modal = document.getElementById('salary-slot-modal');
+            const reelEl = document.getElementById('salary-slot-reel');
+            const resultBox = document.getElementById('salary-slot-result-box');
+            const storyEl = document.getElementById('salary-slot-story');
+            const btn = document.getElementById('salary-slot-continue-btn');
+
+            document.getElementById('slot-career-icon').textContent = choice.icon;
+            document.getElementById('slot-career-title').textContent = choice.name;
+            document.getElementById('slot-range-label').textContent = `ช่วงเงินทุนเริ่มต้น: ${formatPlainMoney(minCap)} - ${formatPlainMoney(maxCap)}`;
+
+            resultBox.classList.add('hidden');
+            btn.disabled = true;
+            btn.className = "w-full py-3.5 rounded-2xl bg-slate-200 text-slate-500 font-bold text-base sm:text-lg transition cursor-not-allowed";
+            btn.textContent = "กำลังลุ้นทุนตั้งต้นก้อนแรก... 🎡";
+
+            modal.classList.remove('hidden');
+            playSound('click');
+
+            let ticks = 0;
+            const maxTicks = 18;
+            const spinTimer = setInterval(() => {
+                ticks += 1;
+                const randomVal = minCap + Math.floor(Math.random() * (stepsCount + 1)) * step;
+                reelEl.textContent = formatPlainMoney(randomVal);
+                playSound('click');
+
+                if (ticks >= maxTicks) {
+                    clearInterval(spinTimer);
+                    reelEl.textContent = formatPlainMoney(finalAmount);
+                    playSound('good');
+
+                    recordTransaction(
+                        `บท ${stage.stageNum}/${STAGES.length} • ${stage.category}`,
+                        `${choice.name} (ทุนตั้งต้นตามเรทอาชีพ)`,
+                        finalAmount
+                    );
+
+                    storyEl.textContent = `เปิดได้ทุนตั้งต้น ${formatPlainMoney(finalAmount)}! บันทึกเข้าบัญชีพร้อมลุยบทถัดไปแล้วค่ะ`;
+                    resultBox.classList.remove('hidden');
+
+                    btn.disabled = false;
+                    btn.className = "w-full btn-3d-emerald bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-base sm:text-lg py-3.5 rounded-2xl cursor-pointer";
+                    btn.textContent = "รับทุนตั้งต้นแล้วไปบทถัดไป ➡️";
+                }
+            }, 80);
+        }
+
+        // Career stage goes directly to the next stage after slot roll without the balance summary modal
+        function finishSalarySlotAndReveal() {
+            playSound('click');
+            document.getElementById('salary-slot-modal').classList.add('hidden');
+            state.pendingSalaryReveal = null;
+
+            const completedIdx = state.currentStageIndex;
+            const nextIdx = completedIdx + 1;
+            checkLotteryOrAdvance(nextIdx);
+        }
+
+        function openRevealModalForChoice(choice, breakdownHtml, netAmount, tx = null) {
+            const isPositiveOutcome = netAmount >= 0;
+            playSound(isPositiveOutcome ? 'good' : 'click');
+
+            const balanceAfter = tx ? tx.balanceAfter : state.money;
+            const balanceBefore = tx ? tx.balanceBefore : (balanceAfter - netAmount);
+            const isDecreased = balanceAfter < balanceBefore;
+
+            const modal = document.getElementById('reveal-modal');
+            const revealCard = document.getElementById('reveal-card');
+            const fxBanner = document.getElementById('reveal-fx-banner');
+            const reactionTag = document.getElementById('reveal-reaction-tag');
+            const storyBox = document.getElementById('reveal-story-box');
+            const visualContainer = document.getElementById('reveal-visual');
+
+            revealCard.classList.remove('border-emerald-400', 'border-sky-400', 'border-rose-400', 'bg-white', 'bg-emerald-50', 'bg-sky-50');
+            visualContainer.classList.remove('animate-celebrate', 'animate-mock', 'animate-bounce');
+
+            if (isPositiveOutcome) {
+                revealCard.classList.add('border-emerald-400', 'bg-white');
+                fxBanner.className = "text-xs font-extrabold tracking-wide uppercase py-1 px-3.5 rounded-full inline-block mb-2 bg-emerald-100 text-emerald-800 border border-emerald-300";
+                fxBanner.textContent = "✨ รายรับ / ผลลัพธ์เชิงบวก ✨";
+                reactionTag.className = "text-sm sm:text-base font-extrabold mb-1 text-emerald-700";
+                reactionTag.textContent = "🎉 ยอดเยี่ยม! เงินในบัญชีเติบโตขึ้น!";
+                storyBox.className = "bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-4 text-left";
+                visualContainer.classList.add('animate-celebrate');
+            } else {
+                revealCard.classList.add('border-sky-400', 'bg-white');
+                fxBanner.className = "text-xs font-extrabold tracking-wide uppercase py-1 px-3.5 rounded-full inline-block mb-2 bg-sky-100 text-sky-800 border border-sky-300";
+                fxBanner.textContent = "💼 บันทึกรายการวางแผนชีวิต 💼";
+                reactionTag.className = "text-sm sm:text-base font-extrabold mb-1 text-sky-700";
+                reactionTag.textContent = "📌 บันทึกรายการเข้าสมุดบัญชีเรียบร้อย!";
+                storyBox.className = "bg-sky-50 border border-sky-200 rounded-2xl p-4 mb-4 text-left";
+                visualContainer.classList.add('animate-bounce');
+            }
+
+            visualContainer.innerHTML = choice.customSvg
+                ? choice.customSvg
+                : `<span class="text-6xl">${choice.icon}</span>`;
+
+            document.getElementById('reveal-title').textContent = choice.name;
+            document.getElementById('reveal-story').textContent = choice.story;
+
+            const breakdownEl = document.getElementById('reveal-breakdown');
+            const breakdownBox = document.getElementById('reveal-breakdown-box');
+            if (breakdownHtml && breakdownHtml.trim().length > 0) {
+                breakdownEl.innerHTML = breakdownHtml;
+                breakdownBox.classList.remove('hidden');
+            } else {
+                breakdownEl.innerHTML = '';
+                breakdownBox.classList.add('hidden');
+            }
+
+            const netEl = document.getElementById('reveal-net-amount');
+            netEl.textContent = formatMoney(netAmount);
+            netEl.className = netAmount >= 0 ? "text-emerald-600 font-extrabold" : "text-rose-600 font-extrabold";
+
+            const flowEl = document.getElementById('reveal-balance-flow');
+            const balanceRow = document.getElementById('reveal-balance-row');
+            const fxBadge = document.getElementById('reveal-money-fx-badge');
+
+            clearInterval(flowEl._slotInterval);
+            balanceRow.classList.remove('animate-money-gain', 'bg-emerald-50', 'bg-rose-50', 'border-emerald-300', 'border-rose-300');
+            fxBadge.classList.remove('hidden', 'animate-money-up', 'animate-money-down', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-700', 'bg-slate-100', 'text-slate-700');
+
+            if (netAmount > 0) {
+                flowEl.textContent = `${formatPlainMoney(balanceBefore)} ➔ ${formatPlainMoney(balanceAfter)} (เพิ่มขึ้น)`;
+                flowEl.className = "text-emerald-700 font-extrabold";
+                balanceRow.classList.add('bg-emerald-50', 'border-emerald-300', 'animate-money-gain');
+                fxBadge.textContent = `📈 ${formatMoney(netAmount)}`;
+                fxBadge.classList.add('bg-emerald-100', 'text-emerald-800', 'animate-money-up');
+            } else if (netAmount < 0 || isDecreased) {
+                flowEl.className = "text-rose-600 font-extrabold";
+                balanceRow.classList.add('bg-rose-50', 'border-rose-300');
+                fxBadge.textContent = `🎰 ${formatMoney(netAmount)}`;
+                fxBadge.classList.add('bg-rose-100', 'text-rose-700', 'animate-money-down');
+
+                // Slot reel animation on the decreased balance summary
+                const minVal = Math.min(balanceBefore, balanceAfter);
+                const span = Math.max(50000, Math.abs(balanceBefore - balanceAfter));
+                let ticks = 0;
+                const maxTicks = 12;
+                flowEl.textContent = `${formatPlainMoney(balanceBefore)} ➔ 🎰...`;
+
+                flowEl._slotInterval = setInterval(() => {
+                    ticks += 1;
+                    const stepUnit = 10000;
+                    const randOffset = Math.floor(Math.random() * Math.max(1, Math.floor(span / stepUnit))) * stepUnit;
+                    const rolledVal = minVal + randOffset;
+                    flowEl.textContent = `${formatPlainMoney(balanceBefore)} ➔ ${formatPlainMoney(rolledVal)} (ลดลง)`;
+
+                    if (ticks >= maxTicks) {
+                        clearInterval(flowEl._slotInterval);
+                        flowEl.textContent = `${formatPlainMoney(balanceBefore)} ➔ เหลือ ${formatPlainMoney(balanceAfter)} (ลดลง)`;
+                    }
+                }, 65);
+            } else {
+                flowEl.textContent = `${formatPlainMoney(balanceBefore)} ➔ ${formatPlainMoney(balanceAfter)} (ไม่เปลี่ยนแปลง)`;
+                flowEl.className = "text-slate-700 font-extrabold";
+                fxBadge.textContent = `➖ ยอดเงินคงเดิม`;
+                fxBadge.classList.add('bg-slate-100', 'text-slate-700');
+            }
+
+            const nextBtnText = document.getElementById('reveal-next-btn-text');
+            if (state.currentStageIndex >= STAGES.length - 1) {
+                nextBtnText.textContent = "ดูบทสรุปเส้นทางชีวิต 🏆";
+            } else {
+                nextBtnText.textContent = "ไปบทถัดไป ➡️";
+            }
+
+            // Reset to Step 1 (choice + story + itemized budget) before showing Step 2 (net summary + balance)
+            document.getElementById('reveal-step-1').classList.remove('hidden');
+            document.getElementById('reveal-step-2').classList.add('hidden');
+
+            modal.classList.remove('hidden');
+        }
+
+        function goToRevealBalanceStep() {
+            playSound('click');
+            document.getElementById('reveal-step-1').classList.add('hidden');
+            document.getElementById('reveal-step-2').classList.remove('hidden');
+        }
+
+        function proceedToNextStage() {
+            if (state.gameEnded) return;
+            playSound('click');
+            document.getElementById('reveal-modal').classList.add('hidden');
+
+            const completedIdx = state.currentStageIndex;
+            const nextIdx = completedIdx + 1;
+
+            if (state.scheduledCrises[completedIdx]) {
+                const crisisEvent = state.scheduledCrises[completedIdx];
+                delete state.scheduledCrises[completedIdx];
+                state.pendingNextAction = () => checkLotteryOrAdvance(nextIdx);
+                showCrisisModal(crisisEvent);
+                return;
+            }
+
+            checkLotteryOrAdvance(nextIdx);
+        }
+
+        function checkLotteryOrAdvance(nextIdx) {
+            if (state.pendingLotteryTicket && nextIdx >= STAGES.length) {
+                const ticketNum = state.pendingLotteryTicket;
+                state.pendingLotteryTicket = null;
+                state.pendingNextAction = () => advanceToStage(nextIdx);
+                runLotterySlotDraw(ticketNum);
+                return;
+            }
+
+            if (!state.lotteryTriggered && state.currentStageIndex === state.lotteryStageIndex) {
+                state.lotteryTriggered = true;
+                state.pendingNextAction = () => advanceToStage(nextIdx);
+                openLotteryModal();
+                return;
+            }
+
+            if (state.pendingLotteryTicket && state.currentStageIndex === state.lotteryStageIndex + 1) {
+                const ticketNum = state.pendingLotteryTicket;
+                state.pendingLotteryTicket = null;
+                state.pendingNextAction = () => advanceToStage(nextIdx);
+                runLotterySlotDraw(ticketNum);
+                return;
+            }
+
+            advanceToStage(nextIdx);
+        }
+
+        function advanceToStage(nextIdx) {
+            if (state.gameEnded) return;
+            if (nextIdx < STAGES.length) {
+                showChapterIntro(nextIdx);
+            } else {
+                showSummaryScreen(false);
+            }
+        }
+
+        function showChapterIntro(stageIdx) {
+            const stage = STAGES[stageIdx];
+            if (!stage) {
+                showSummaryScreen(false);
+                return;
+            }
+
+            state.currentStageIndex = stageIdx;
+            updateHUD();
+
+            document.getElementById('stage-screen').classList.add('hidden');
+            document.getElementById('intro-chapter-badge').textContent = `บทที่ ${stage.stageNum} จาก ${STAGES.length}`;
+            document.getElementById('intro-category-badge').textContent = stage.category;
+            document.getElementById('intro-icon').textContent = stage.introIcon || "🎯";
+            document.getElementById('intro-title').textContent = stage.introTitle || stage.title;
+            document.getElementById('intro-story').textContent = stage.introStory || stage.subtitle;
+
+            document.getElementById('intro-next-btn-text').textContent = stage.introBtnText || `ไปเลือก${stage.category}กันเลย ➡️`;
+
+            const introSection = document.getElementById('intro-screen');
+            introSection.classList.remove('hidden');
+            introSection.classList.remove('animate-pop-in');
+            void introSection.offsetWidth;
+            introSection.classList.add('animate-pop-in');
+        }
+
+        function continueFromChapterIntro() {
+            if (state.gameEnded) return;
+            playSound('click');
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('stage-screen').classList.remove('hidden');
+            renderStage(state.currentStageIndex);
+        }
+
+        // ==================== CRISIS EVENT MODAL ====================
+        function showCrisisModal(crisis) {
+            playSound('alarm');
+            const modal = document.getElementById('crisis-modal');
+            document.getElementById('crisis-icon').textContent = crisis.icon;
+            document.getElementById('crisis-title').textContent = crisis.title;
+            document.getElementById('crisis-desc').textContent = crisis.desc;
+
+            const choicesContainer = document.getElementById('crisis-choices');
+            choicesContainer.innerHTML = '';
+
+            crisis.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "w-full bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 hover:border-rose-400 rounded-2xl p-4 text-left transition cursor-pointer flex items-center justify-between gap-3";
+                btn.innerHTML = `
+                    <span class="font-bold text-gray-800 text-sm sm:text-base">${opt.label}</span>
+                    <span class="text-rose-600 font-bold text-lg">➔</span>
+                `;
+                btn.addEventListener('click', () => {
+                    playSound(opt.amount >= 0 ? 'good' : 'bad');
+                    recordTransaction(
+                        "เหตุการณ์ไม่คาดฝัน",
+                        `${crisis.title} (${opt.note})`,
+                        opt.amount
+                    );
+                    modal.classList.add('hidden');
+                    if (typeof state.pendingNextAction === 'function') {
+                        const nextFn = state.pendingNextAction;
+                        state.pendingNextAction = null;
+                        nextFn();
+                    }
+                });
+                choicesContainer.appendChild(btn);
+            });
+
+            modal.classList.remove('hidden');
+        }
+
+        // ==================== LOTTERY MINI-GAME (2 SCREENS: PICK -> DRAW RESULT) ====================
+        function openLotteryModal() {
+            playSound('good');
+            state.selectedLotteryNumber = null;
+
+            const displayEl = document.getElementById('selected-lotto-display');
+            displayEl.textContent = "--";
+
+            const buyBtn = document.getElementById('buy-lotto-btn');
+            buyBtn.disabled = true;
+            buyBtn.className = "w-full py-3.5 rounded-2xl bg-slate-300 text-slate-500 font-bold text-base sm:text-lg transition cursor-not-allowed";
+            buyBtn.textContent = "กรุณาเลือกเลขบนแผงก่อน 👆";
+
+            const grid = document.getElementById('lottery-number-grid');
+            grid.innerHTML = '';
+
+            LOTTERY_NUMBERS.forEach((num) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.num = num;
+                btn.className = "lotto-num-btn bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 rounded-2xl py-3 px-4 font-extrabold text-xl text-sky-900 transition cursor-pointer flex items-center justify-between shadow-sm";
+                btn.innerHTML = `
+                    <span class="text-xs font-semibold text-sky-600">เลขท้าย</span>
+                    <span class="text-2xl tracking-widest">${num}</span>
+                `;
+                btn.addEventListener('click', () => selectLotteryNumber(num));
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('lottery-modal').classList.remove('hidden');
+        }
+
+        function selectLotteryNumber(num) {
+            playSound('click');
+            state.selectedLotteryNumber = num;
+            document.getElementById('selected-lotto-display').textContent = num;
+
+            document.querySelectorAll('.lotto-num-btn').forEach((btn) => {
+                if (btn.dataset.num === num) {
+                    btn.className = "lotto-num-btn bg-gradient-to-r from-sky-500 to-blue-600 text-white border-2 border-blue-700 rounded-2xl py-3 px-4 font-extrabold text-xl transition cursor-pointer flex items-center justify-between shadow-md scale-[1.02]";
+                    btn.querySelector('span:first-child').className = "text-xs font-semibold text-sky-100";
+                } else {
+                    btn.className = "lotto-num-btn bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 rounded-2xl py-3 px-4 font-extrabold text-xl text-sky-900 transition cursor-pointer flex items-center justify-between shadow-sm";
+                    btn.querySelector('span:first-child').className = "text-xs font-semibold text-sky-600";
+                }
+            });
+
+            const buyBtn = document.getElementById('buy-lotto-btn');
+            buyBtn.disabled = false;
+            buyBtn.className = "w-full btn-3d-emerald bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-base sm:text-lg py-3.5 rounded-2xl cursor-pointer";
+            buyBtn.textContent = `ยืนยันซื้อเลข "${num}" (-50,000 ฿) & ลุ้นรางวัล! 🎟️`;
+        }
+
+        function skipLotteryPurchase() {
+            playSound('click');
+            state.selectedLotteryNumber = null;
+            document.getElementById('lottery-modal').classList.add('hidden');
+
+            recordTransaction(
+                "ลุ้นโชคกลางเกม",
+                "ไม่ซื้อลอตเตอรี่ (เก็บเงินไว้สบายใจ)",
+                0
+            );
+
+            if (typeof state.pendingNextAction === 'function') {
+                const nextFn = state.pendingNextAction;
+                state.pendingNextAction = null;
+                nextFn();
+            }
+        }
+
+        function submitLotteryNumber() {
+            if (!state.selectedLotteryNumber) return;
+            const chosenNum = state.selectedLotteryNumber;
+
+            playSound('click');
+            document.getElementById('lottery-modal').classList.add('hidden');
+
+            recordTransaction(
+                "ลุ้นโชคกลางเกม",
+                `ซื้อลอตเตอรี่เลข "${chosenNum}" (เก็บสลากไว้รอลุ้นรางวัล)`,
+                -LOTTERY_TICKET_COST
+            );
+
+            state.pendingLotteryTicket = chosenNum;
+
+            if (typeof state.pendingNextAction === 'function') {
+                const nextFn = state.pendingNextAction;
+                state.pendingNextAction = null;
+                nextFn();
+            }
+        }
+
+        function runLotterySlotDraw(userNum) {
+            const won = Math.random() < 0.35;
+            let winningNum = userNum;
+            if (!won) {
+                const otherNums = LOTTERY_NUMBERS.filter(n => n !== userNum);
+                winningNum = otherNums[Math.floor(Math.random() * otherNums.length)];
+            }
+
+            const modal = document.getElementById('lottery-result-modal');
+            const card = document.getElementById('lotto-res-card');
+            const winEl = document.getElementById('lotto-winning-num');
+            const emojiEl = document.getElementById('lotto-res-emoji');
+            const titleEl = document.getElementById('lotto-res-title');
+            const storyBox = document.getElementById('lotto-res-story-box');
+            const moneyEl = document.getElementById('lotto-res-money');
+            const continueBtn = document.getElementById('lotto-continue-btn');
+
+            document.getElementById('lotto-user-num').textContent = userNum;
+            winEl.textContent = "--";
+
+            card.classList.remove('border-emerald-400', 'border-rose-400', 'bg-emerald-50/40', 'bg-rose-50/40');
+            card.classList.add('border-sky-300');
+            emojiEl.classList.remove('animate-celebrate', 'animate-mock');
+            emojiEl.textContent = "🎰";
+            titleEl.textContent = "กำลังหมุนวงล้อสุ่มเสี่ยงโชคออกรางวัล...";
+            titleEl.className = "text-2xl sm:text-3xl font-extrabold mb-2 text-sky-800";
+            storyBox.className = "bg-sky-50 border border-sky-200 text-slate-700 rounded-2xl p-4 mb-4 text-sm sm:text-base leading-relaxed";
+            storyBox.textContent = `ถึงเวลาลุ้นสลากเลข "${userNum}" ที่คุณซื้อเก็บไว้! กำลังหมุนวงล้อสุ่มเสี่ยงโชคเลขรางวัล...`;
+            moneyEl.textContent = "กำลังหมุน...";
+            moneyEl.className = "text-slate-500 font-bold";
+
+            continueBtn.disabled = true;
+            continueBtn.className = "w-full py-3.5 rounded-2xl bg-slate-200 text-slate-500 font-bold text-base sm:text-lg transition cursor-not-allowed";
+            continueBtn.textContent = "กำลังหมุนวงล้อสุ่มเสี่ยงโชค... 🎡";
+
+            modal.classList.remove('hidden');
+
+            let ticks = 0;
+            const maxTicks = 18;
+            const spinTimer = setInterval(() => {
+                ticks += 1;
+                const randNum = LOTTERY_NUMBERS[Math.floor(Math.random() * LOTTERY_NUMBERS.length)];
+                winEl.textContent = randNum;
+                playSound('click');
+
+                if (ticks >= maxTicks) {
+                    clearInterval(spinTimer);
+                    winEl.textContent = winningNum;
+
+                    let netLottoResult = -LOTTERY_TICKET_COST;
+                    let storyText = "";
+
+                    card.classList.remove('border-sky-300', 'border-emerald-400', 'border-rose-400', 'bg-emerald-50/40', 'bg-rose-50/40');
+                    emojiEl.classList.remove('animate-celebrate', 'animate-mock');
+
+                    if (won) {
+                        playSound('good');
+                        recordTransaction(
+                            "ลุ้นโชคกลางเกม",
+                            `ถูกรางวัลเลขท้าย "${winningNum}"!`,
+                            LOTTERY_PRIZE
+                        );
+                        netLottoResult = LOTTERY_PRIZE - LOTTERY_TICKET_COST;
+                        storyText = `เลขที่คุณซื้อไว้ "${userNum}" ตรงกับผลวงล้อสุ่มเสี่ยงโชค "${winningNum}" แบบจังๆ! รับรางวัล ${formatPlainMoney(LOTTERY_PRIZE)} เข้าบัญชีทันที (สุทธิหลังหักค่าสลาก 50,000 ฿ คือ ${formatMoney(netLottoResult)})!`;
+
+                        card.classList.add('border-emerald-400', 'bg-emerald-50/40');
+                        emojiEl.textContent = "🤑";
+                        emojiEl.classList.add('animate-celebrate');
+                        titleEl.textContent = "เฮลั่น!! ถูกรางวัลใหญ่เต็มๆ!";
+                        titleEl.className = "text-2xl sm:text-3xl font-extrabold mb-2 text-emerald-700";
+                        storyBox.className = "bg-emerald-100/80 border border-emerald-300 text-emerald-950 rounded-2xl p-4 mb-4 text-sm sm:text-base leading-relaxed font-medium";
+                    } else {
+                        playSound('bad');
+                        recordTransaction(
+                            "ลุ้นโชคกลางเกม",
+                            `ลอตเตอรี่เลข "${userNum}" ไม่ถูกรางวัล (ออก ${winningNum})`,
+                            0
+                        );
+                        storyText = `ผลวงล้อสุ่มเสี่ยงโชคออกเลข "${winningNum}" ส่วนเลข "${userNum}" ของคุณพลาดไปนิดเดียว! (หักค่าสลากที่ซื้อไว้แล้ว 50,000 ฿)`;
+
+                        card.classList.add('border-rose-400', 'bg-rose-50/40');
+                        emojiEl.textContent = "💸";
+                        emojiEl.classList.add('animate-mock');
+                        titleEl.textContent = "โถ่... พลาดรางวัลไปนิดเดียว!";
+                        titleEl.className = "text-2xl sm:text-3xl font-extrabold mb-2 text-rose-600";
+                        storyBox.className = "bg-rose-100/80 border border-rose-200 text-rose-900 rounded-2xl p-4 mb-4 text-sm sm:text-base leading-relaxed";
+                    }
+
+                    storyBox.textContent = storyText;
+                    moneyEl.textContent = formatMoney(netLottoResult);
+                    moneyEl.className = netLottoResult >= 0 ? "text-emerald-600 font-extrabold" : "text-rose-600 font-extrabold";
+
+                    continueBtn.disabled = false;
+                    continueBtn.className = "w-full btn-3d-emerald bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-base sm:text-lg py-3.5 rounded-2xl cursor-pointer";
+                    continueBtn.textContent = "ไปลุยด่านถัดไปกันต่อ ➡️";
+                }
+            }, 85);
+        }
+
+        function finishLotteryAndContinue() {
+            playSound('click');
+            document.getElementById('lottery-result-modal').classList.add('hidden');
+            if (typeof state.pendingNextAction === 'function') {
+                const nextFn = state.pendingNextAction;
+                state.pendingNextAction = null;
+                nextFn();
+            }
+        }
+
+        // ==================== FINAL SUMMARY SCREEN ====================
+        function showSummaryScreen(isTimeUp = false) {
+            state.gameEnded = true;
+            stopTimer();
+
+            document.getElementById('stage-screen').classList.add('hidden');
+            document.getElementById('reveal-modal').classList.add('hidden');
+            document.getElementById('summary-screen').classList.remove('hidden');
+
+            const money = state.money;
+
+            let rankEmoji = "🏆";
+            let rankTitle = "ฉายา: นักวางแผนการเงินสมดุล!";
+            let rankDesc = "คุณบริหารจัดการงบประมาณและเงินออมได้อย่างลงตัว พร้อมรับมือทุกสถานการณ์!";
+
+            if (isTimeUp) {
+                rankEmoji = "⏰";
+                rankTitle = "หมดเวลา 10 นาที! ปิดงบดุลฉุกเฉิน";
+                rankDesc = `เวลา 10 นาทีหมดลงแล้ว! สรุปยอดเงินคงเหลือ ${formatPlainMoney(money)} ลองวางแผนให้ไวขึ้นในรอบหน้านะ!`;
+            } else if (money >= 2500000) {
+                rankEmoji = "👑";
+                rankTitle = "ฉายา: มหาเศรษฐีผู้มั่งคั่ง!";
+                rankDesc = "ยอดเงินคงเหลือเติบโตโดดเด่นมาก คุณคือต้นแบบของการวางแผนการเงินขั้นเทพ!";
+            } else if (money >= 1500000) {
+                rankEmoji = "💎";
+                rankTitle = "ฉายา: เจ้าสัวสายออมเงินตัวจริง!";
+                rankDesc = "พอร์ตเงินเก็บของคุณแข็งแกร่งมาก มีเงินทุนสำรองพร้อมต่อยอดอนาคตแบบสบายๆ!";
+            } else if (money >= 0) {
+                rankEmoji = "🌟";
+                rankTitle = "ฉายา: นักบริหารงบประมาณมือฉมัง!";
+                rankDesc = "คุณวางแผนรายรับ-รายจ่ายได้รอบคอบและรักษาเงินคงเหลือเป็นบวกได้สำเร็จ!";
+            } else {
+                rankEmoji = "📉";
+                rankTitle = "ฉายา: นักสู้ชีวิตติดลบต้องวางแผนใหม่!";
+                rankDesc = "รายจ่ายหนักหน่วงทำให้งบดุลติดลบ แต่ทุกบทเรียนคือประสบการณ์ ลองเริ่มใหม่อีกครั้งได้เลย!";
+            }
+
+            document.getElementById('summary-rank-emoji').textContent = rankEmoji;
+            document.getElementById('summary-rank-title').textContent = rankTitle;
+            document.getElementById('summary-rank-desc').textContent = rankDesc;
+
+            document.getElementById('sum-income').textContent = `+${state.totalIncome.toLocaleString('th-TH')} ฿`;
+            document.getElementById('sum-expense').textContent = `-${state.totalExpense.toLocaleString('th-TH')} ฿`;
+
+            const balEl = document.getElementById('sum-balance');
+            balEl.textContent = formatPlainMoney(money);
+            balEl.className = money >= 0 ? "text-lg sm:text-xl font-bold text-emerald-700" : "text-lg sm:text-xl font-bold text-rose-600";
+
+            const timelineEl = document.getElementById('summary-timeline');
+            timelineEl.innerHTML = state.history.map((item, idx) => {
+                const isPos = item.amount >= 0;
+                const isDecreased = item.balanceAfter < item.balanceBefore;
+                const amtColor = isPos ? "text-emerald-600" : "text-rose-600";
+                const flowLabel = isDecreased
+                    ? `จาก ${formatPlainMoney(item.balanceBefore)} เหลือ ${formatPlainMoney(item.balanceAfter)}`
+                    : `คงเหลือ ${formatPlainMoney(item.balanceAfter)}`;
+                return `
+                    <div class="bg-white rounded-xl p-3 border border-slate-100 flex items-center justify-between gap-3 shadow-2xs">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                            <div class="truncate">
+                                <div class="text-xs text-slate-400 font-medium">${item.stageLabel}</div>
+                                <div class="text-sm font-bold text-slate-800 truncate">${item.title}</div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-sm font-extrabold ${amtColor}">${formatMoney(item.amount)}</div>
+                            <div class="text-[11px] font-semibold ${isDecreased ? 'text-rose-600' : 'text-slate-400'}">${flowLabel}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            playSound(money >= 0 ? 'good' : 'bad');
+        }
+    </script>
+</body>
+</html>
